@@ -131,6 +131,7 @@ dd.lk .sep{color:var(--ink-faint)}
 .improw{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .improw .chip{padding:6px 16px;font-size:12.5px}.improw .chip:disabled{opacity:.35;cursor:default}
 #breset:disabled{opacity:.4;cursor:default}
+.wsck{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft);margin:2px 0 6px;cursor:pointer}.wsck input{width:16px;height:16px;accent-color:var(--ink)}
 #hc{position:fixed;z-index:55;width:340px;max-width:calc(100vw - 24px);background:#fff;border:1px solid var(--hairline);border-radius:14px;box-shadow:0 14px 34px rgba(30,30,27,.16);padding:16px 18px 14px;font-size:12.5px;line-height:1.45;color:var(--ink);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
 #hc.show{opacity:1;transform:none}
 #hc h4{font-family:'Prata',serif;font-weight:400;font-size:19px;line-height:1.15;margin:0 0 6px}
@@ -304,6 +305,7 @@ h3{font-family:'Prata',serif;font-weight:400;font-size:17px;margin:18px 0 8px}
 <div class="controls">
   <button class="chip" id="rall" title="Clear the search and every filter, put the tiers back, and bring back any brands you moved or removed">reset everything</button>
   <input id="q" type="search" placeholder="Brand, town or state">
+  <label class="wsck" title="Show only brands that have a shop at a WS Development center: Seaport, Derby Street, Legacy Place, The Street Chestnut Hill or MarketStreet Lynnfield"><input type="checkbox" id="wsOnly"> <span>Only WS tenants</span></label>
   <div class="grp"><span class="lbl tt" data-tip="How many full-price stores the brand runs in the US. Outlets, pop-ups and shops inside department stores don’t count." tabindex="0">Stores</span><div class="chips">
     <button class="chip on" data-t="mass">251+</button><button class="chip on" data-t="chain">51–250</button><button class="chip on" data-t="network">20–50</button><button class="chip on" data-t="circuit">5–19</button><button class="chip" data-t="flagship">1–4</button></div></div>
   <div class="grp"><span class="lbl tt" data-tip="Brands whose US stores are all in these cities and their suburbs. New York takes in Long Island, Westchester, northern New Jersey and Fairfield County; Los Angeles takes in Orange County; Miami is Miami-Dade." tabindex="0">Where</span><div class="chips"><button class="chip" data-w="nyla">only NY and LA <span class="cn"></span></button><button class="chip" data-w="nylam">only NY, LA and Miami <span class="cn"></span></button></div></div>
@@ -380,7 +382,7 @@ document.getElementById('built').textContent=new Date(W.built+'T12:00:00').toLoc
 
 // Default view (Sebastian, 20 Oct 2026): every store-count chip on except 1–4.
 const TIERS_DEFAULT=['mass','chain','network','circuit'];
-let TIERS_ON=new Set(TIERS_DEFAULT), SG_ON=new Set(), q='';
+let TIERS_ON=new Set(TIERS_DEFAULT), SG_ON=new Set(), q='', WS_ON=false;
 let SORT='az'; try{SORT=localStorage.getItem('wspec_sort')||'az';}catch(e){}
 const byOrder=(a,b)=>SORT==='stores'?((b.own||0)-(a.own||0))||a.n.localeCompare(b.n):SORT==='followers'?(fol(b)-fol(a))||a.n.localeCompare(b.n):a.n.localeCompare(b.n,'en',{sensitivity:'base'});
 // Brands a viewer removed from their own view (the × on a pill). Kept in this browser and carried in published pages.
@@ -410,6 +412,7 @@ const CATS=Object.keys(CATN);
 function clothingOnly(){return SG_ON.size>0||Object.values(DIAL).some(v=>v);}
 function matchesO(o){
   if(HIDE.has(o.n)||clothingOnly()) return false;
+  if(WS_ON&&!o.ws) return false;
   if(TIERS_ON.size && !(o.own&&TIERS_ON.has(o.tier))) return false;
   if(!whereOk(o)) return false;
   if(q){const t=q.toLowerCase(); if(!(o.n.toLowerCase().includes(t)||(CATN[o.cat]||'').toLowerCase().includes(t)||o.stores.some(x=>x.c.toLowerCase().includes(t)||x.s.toLowerCase()===t||(ST[x.s]||'').toLowerCase().includes(t)))) return false;}
@@ -419,6 +422,7 @@ function dialGet(b,k){if(!k.includes('.')) return b[k]!=null?b[k]:null; const [g
 function matches(b){
   if(b._o) return matchesO(b);
   if(HIDE.has(b.n)) return false;
+  if(WS_ON&&!b.ws) return false;
   if(b.band==='Pending') return false;
   for(const k in DIAL){const t=DIAL[k]; if(!t) continue; const v=dialGet(b,k); if(v==null||v<t) return false;}
   if(TIERS_ON.size && !TIERS_ON.has(b.tier)) return false;
@@ -607,7 +611,7 @@ document.getElementById('creset').onclick=()=>{document.getElementById('c1').val
 document.querySelectorAll('#dials label').forEach(l=>{const i=l.querySelector('input'),bb=l.querySelector('b');
   i.addEventListener('input',()=>{const v=+i.value; DIAL[l.dataset.k]=v; bb.textContent=v?('≥ '+v):'off'; l.classList.toggle('on',!!v); renderBands(); renderIdx();});});
 document.getElementById('dreset').onclick=()=>{document.querySelectorAll('#dials label').forEach(l=>{l.querySelector('input').value=0; l.querySelector('b').textContent='off'; l.classList.remove('on');}); for(const k in DIAL) DIAL[k]=0; renderBands(); renderIdx();};
-document.getElementById('rall').onclick=()=>{applyState({t:TIERS_DEFAULT,w:'',hd:[],o:'az',sg:[],q:'',c1:200,c2:600,mv:{},r:{},d:{}}); scrollTo({top:0});};
+document.getElementById('rall').onclick=()=>{applyState({t:TIERS_DEFAULT,w:'',ws:0,hd:[],o:'az',sg:[],q:'',c1:200,c2:600,mv:{},r:{},d:{}}); scrollTo({top:0});};
 // Help: each labelled control carries a small "?" that opens its explanation on click (not on hover).
 (()=>{const tip=document.getElementById('tip'); let cur=null, pinned=false;
   const place=el=>{const r=el.getBoundingClientRect(); tip.style.left='0px'; tip.style.top='0px'; const w=tip.offsetWidth,hh=tip.offsetHeight;
@@ -624,12 +628,13 @@ document.getElementById('rall').onclick=()=>{applyState({t:TIERS_DEFAULT,w:'',hd
   document.addEventListener('keydown',e=>{if(e.key==='Escape') hide();});
   document.addEventListener('scroll',()=>{if(cur) place(cur);},true);})();
 // ---- filter state in the URL hash, so a view can be linked and restored ----
-function stateObj(){return {o:SORT,t:[...TIERS_ON],w:WHERE,sg:[...SG_ON],hd:[...HIDE],q,c1:C1,c2:C2,mv:Object.fromEntries(W.brands.filter(b=>b.moved).map(b=>[b.n,b.band])),d:Object.fromEntries(Object.entries(DIAL).filter(([k,v])=>v)),r:RENAME};}
+function stateObj(){return {o:SORT,t:[...TIERS_ON],w:WHERE,sg:[...SG_ON],hd:[...HIDE],ws:WS_ON?1:0,q,c1:C1,c2:C2,mv:Object.fromEntries(W.brands.filter(b=>b.moved).map(b=>[b.n,b.band])),d:Object.fromEntries(Object.entries(DIAL).filter(([k,v])=>v)),r:RENAME};}
 function describeState(){const s=stateObj(); const parts=[];
   const TL={mass:'251+ stores',chain:'51–250 stores',network:'20–50 stores',circuit:'5–19 stores',flagship:'1–4 stores'};
   if(s.t.length===4&&!s.t.includes('flagship')) parts.push('5 or more stores'); else if(s.t.length) parts.push(s.t.map(k=>TL[k]).join(' or '));
   if(s.w) parts.push(s.w==='nyla'?'stores only in New York and Los Angeles':'stores only in New York, Los Angeles and Miami');
   if(s.sg&&s.sg.length) parts.push(s.sg.join(' or '));
+  if(s.ws) parts.push('only brands with a shop at a WS Development center');
   if(s.q) parts.push(`matches “${s.q}”`);
   parts.push(`band cuts $${s.c1} / $${s.c2}`);
   const DN={'f.tech':'tech','f.comfort':'comfort','f.craft':'craft','f.style':'style','cf':'natural or lyocell','nat':'natural fibers','fa.cotton':'cotton','fa.silk':'silk','fa.wool':'wool','fa.cashmere':'cashmere','fa.linen':'linen','fa.denim':'denim','fa.synth':'synthetic'};
@@ -644,6 +649,7 @@ function applyState(s){try{
   if(s.o) setSort(s.o);
   SG_ON=new Set(s.sg||[]); document.querySelectorAll('.segchips .chip').forEach(c=>c.classList.toggle('on',SG_ON.has(c.dataset.sg)));
   q=s.q||''; document.getElementById('q').value=q;
+  WS_ON=!!s.ws; document.getElementById('wsOnly').checked=WS_ON;
   if(s.c1){document.getElementById('c1').value=s.c1;} if(s.c2){document.getElementById('c2').value=s.c2;}
   C1=+document.getElementById('c1').value; C2=+document.getElementById('c2').value; document.getElementById('c1v').textContent='$'+C1; document.getElementById('c2v').textContent='$'+C2;
   if(s.mv){for(const k in MOVES) delete MOVES[k]; Object.assign(MOVES,s.mv); saveMoves();} reband();
@@ -809,6 +815,7 @@ function emailText(){
   lines.push('', encView());
   return {subject:title,body:lines.filter(x=>x!==null).join('\n')};
 }
+document.getElementById('wsOnly').addEventListener('change',e=>{WS_ON=e.target.checked; renderBands(); renderIdx();});
 document.getElementById('q').addEventListener('input',e=>{q=e.target.value.trim(); renderBands(); renderIdx();});
 
 // index

@@ -28,6 +28,23 @@ def k(s):
     return re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower())
 
 
+def load_ws_tenants():
+    """Retail tenants of WS Development's centers (ws_centers_2026-10-22 returns, same rules as the WS venn page):
+    {folded name: [centers]}; coming-soon tenants carry a suffix."""
+    import build_ws_venn as V
+    rows = []
+    for f in sorted(glob.glob(os.path.join(ROOT, 'jobs/returns/ws_centers_2026-10-22/return_tenants*.csv'))):
+        rows += list(csv.DictReader(open(f, encoding='utf8')))
+    drops = {V.fold(r['tenant']) for r in csv.DictReader(open(os.path.join(ROOT, 'registers/ws_tenant_drops_2026-10-22.csv'), encoding='utf8'))}
+    M = {}
+    for t in rows:
+        c = t['category_on_site'].lower(); n = t['tenant_name'].strip()
+        if not (any(x in c for x in ('fashion', 'specialty', 'beauty', 'home', 'shopping')) or c == 'nd'): continue
+        if V.NOT_RETAIL.search(n) or V.fold(n) in drops: continue
+        M.setdefault(V.fold(n), set()).add(t['center'] + (' (coming soon)' if t['status'] == 'coming_soon' else ''))
+    return {f: sorted(v) for f, v in M.items()}
+
+
 # Brands taken off the Other brands list by Sebastian. Paravel: its site is gone, reported shut in 2025 (ruled 20 Oct 2026).
 DROP_OTHER = {'Paravel', 'Senreve'}  # Senreve: site shows Shopify's 'store unavailable' (ruled 20 Oct)
 # Stores left out by ruling: RH Interior Design and RH Estates are not RH stores (Sebastian, 20 Oct 2026).
@@ -532,6 +549,12 @@ def main():
             lead = xbasis(b['prices'], b['band'], round(sum(ent) / len(ent)) if ent else None)
             b['basis'] = lead + ' ' + re.sub(r'(?i)^no blouse or sweater, mean of dress/trousers/outerwear entries \$(\d+)\.? placed by hand \((.*)\)\.?$', r'Placed by hand on its dress, trouser and outerwear prices (\2).', b['basis'])
         b['fi'] = tidy_fi(b.get('fi', ''))
+    import build_ws_venn as V
+    WST = load_ws_tenants(); nws = 0
+    for x in brands + other:
+        c = WST.get(V.fold(x['n']))
+        if c: x['ws'] = c; nws += 1
+    print(f'{nws} brands are WS tenants (of {len(WST)} retail tenant names)')
     data = {'built': datetime.date.today().isoformat(), 'brands': brands, 'other': other, 'ne': NE}
     tpl = open(os.path.join(ROOT, 'app/womens_template.html'), encoding='utf8').read()
     html = tpl.replace('/*__DATA__*/', 'const W = ' + json.dumps(data, ensure_ascii=False) + ';')
