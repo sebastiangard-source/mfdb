@@ -351,7 +351,7 @@ h3{font-family:'Prata',serif;font-weight:400;font-size:17px;margin:18px 0 8px}
 <div id="tip" role="tooltip"></div>
 <div id="hc" aria-hidden="true"></div>
 <div class="ov" id="ov"></div>
-<aside class="panel" id="panel" aria-hidden="true"><button class="close" id="close">close</button><div id="pbody"></div></aside>
+<aside class="panel" id="panel" aria-hidden="true"><button class="close" id="close">close</button><button class="close" id="plink" style="right:96px;background:transparent;color:var(--ink);border:1px solid var(--ink-faint)">copy link</button><div id="pbody"></div></aside>
 
 <script>
 /*__DATA__*/
@@ -531,9 +531,14 @@ function openBrand(n){
     ${b.stores.length?'<h3>Stores</h3><button class="idxlink">All brands’ stores by state →</button>'+storeTree(b):'<p class="note">Stores are counted but not addressed for this brand.</p>'}
     ${b.note?`<p class="note">${esc(b.note)}</p>`:''}
     <p class="cav">Full-price stores from the brand’s own website. Outlets and pop-ups aren’t included.</p>`;
-  document.getElementById('panel').classList.add('show'); document.getElementById('ov').classList.add('show');
+  document.getElementById('panel').classList.add('show'); document.getElementById('ov').classList.add('show'); setBrandHash(n);
 }
-function closePanel(){document.getElementById('panel').classList.remove('show'); document.getElementById('ov').classList.remove('show');}
+// Every brand's card has its own address: page.html#brand=eileen-fisher (opens the card, closing it clears the address).
+const bslug=n=>String(n).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function setBrandHash(n){try{history.replaceState(null,'',location.pathname+location.search+'#brand='+bslug(n));}catch(e){}}
+function brandFromHash(){const m=location.hash.match(/^#brand=([a-z0-9-]+)$/); if(!m) return null; const x=W.brands.find(b=>bslug(b.n)===m[1])||OTHER_ALL.find(o=>bslug(o.n)===m[1]); return x?x.n:null;}
+function closePanel(){document.getElementById('panel').classList.remove('show'); document.getElementById('ov').classList.remove('show'); if(/^#brand=/.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}}
+document.getElementById('plink').onclick=()=>{const u=location.href; const b=document.getElementById('plink'); const done=()=>{b.textContent='copied'; setTimeout(()=>b.textContent='copy link',1500);}; try{navigator.clipboard.writeText(u).then(done,()=>{prompt('Copy this link',u);});}catch(e){prompt('Copy this link',u);}};
 document.getElementById('close').onclick=closePanel; document.getElementById('ov').onclick=closePanel;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel();});
 document.getElementById('bands').addEventListener('click',e=>{
@@ -585,7 +590,7 @@ function openOther(n){const o=OTHER_ALL.find(x=>x.n===n); if(!o) return; const p
     ${o.locator?`<dt>Store finder</dt><dd><a href="${esc(o.locator)}" target="_blank" rel="noopener">${esc(o.locator.replace(/^https?:\/\//,'').slice(0,60))}</a></dd>`:''}${o.read?`<dt>Checked</dt><dd>${esc(fmtDate(o.read))}</dd>`:''}${o.so?soRow(o.so):''}${o.lk?lkRows(o.lk).join(''):''}</dl>
     ${o.stores.length?'<h3>Stores</h3>'+storeTree(o):''}
     <p class="cav">Stores under the brand’s own name, from its website. Counters inside department stores aren’t included.</p>`;
-  document.getElementById('panel').classList.add('show'); document.getElementById('ov').classList.add('show');}
+  document.getElementById('panel').classList.add('show'); document.getElementById('ov').classList.add('show'); setBrandHash(n);}
 function setMove(n,band){if(OTHER_ALL.some(o=>o.n===n)){ if(!band||band==='Other'||!ORDER.includes(band)) delete MOVES[n]; else MOVES[n]=band; saveMoves(); reband(); renderBands(); renderIdx(); return;}
   if(band==='Other') return; const b=W.brands.find(x=>x.n===n); if(!b||b.rule==='Pending') return;
   if(!band||band===b.rule) delete MOVES[n]; else MOVES[n]=band; saveMoves(); reband(); renderBands(); renderIdx();}
@@ -872,7 +877,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElement
 document.getElementById('tourGo').onclick=tourOpen;
 reband(); renderBands(); renderIdx();
 const _hs=hashToState(); if(_hs) applyState(_hs);
-(()=>{let seen=false; try{seen=!!localStorage.getItem('wspec_tour');}catch(e){seen=true;} if(!seen&&!_hs&&!/[?&]notour\b/.test(location.search)) setTimeout(tourOpen,600);})();
+{const _bn=brandFromHash(); if(_bn) openBrand(_bn);}
+addEventListener('hashchange',()=>{const n=brandFromHash(); if(n) openBrand(n); else if(!/^#brand=/.test(location.hash)){document.getElementById('panel').classList.remove('show'); document.getElementById('ov').classList.remove('show');}});
+(()=>{let seen=false; try{seen=!!localStorage.getItem('wspec_tour');}catch(e){seen=true;} if(!seen&&!_hs&&!brandFromHash()&&!/[?&]notour\b/.test(location.search)) setTimeout(tourOpen,600);})();
 
 // ---- 16:9 screenshot view: the brands this view shows, the four tiers (and other brands) side by side ----
 (()=>{
