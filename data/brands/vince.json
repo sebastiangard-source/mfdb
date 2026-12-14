@@ -97,8 +97,18 @@
  },
  "doors": {
   "c": "full",
-  "n": 40,
+  "n": 42,
   "cities": [
+   [
+    "Ardmore",
+    "PA",
+    1
+   ],
+   [
+    "Atlanta",
+    "GA",
+    1
+   ],
    [
     "Boca Raton",
     "FL",
@@ -270,11 +280,11 @@
     1
    ]
   ],
-  "basis": "recapture 2026-10-10",
+  "basis": "recapture 2026-10-10; Atlanta (Buckhead Village) and Ardmore (Suburban Square) added 2026-12-14 from the brand's store locator and press, both opened in November 2026",
   "out": 12,
   "con": 0
  },
- "cities": "40 stores across the US · department stores and independent menswear shops, and its own site",
+ "cities": "42 stores across the US · department stores and independent menswear shops, and its own site",
  "region": {
   "o": [
    3501,
@@ -290,8 +300,9 @@
    3514,
    3523,
    3524,
-   3525
-  ],
+   3525,
+   6823
+ ],
   "s": [
    44,
    52,

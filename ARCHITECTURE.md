@@ -247,3 +247,7 @@ remote; that is the first thing to decide.
 - Whether `ADDCLOTH` meant Polo Ralph Lauren, Purple Label, or both.
 - Whether the changelog stays inside the data (it is the version authority, so it travels with
   the build) or becomes a `CHANGELOG.md` the build reads. Left inside.
+
+## Store counts are a snapshot (14 December 2026)
+
+Every brand's US stores were read once from its own locator, most in October 2026. A store opened since, or one a locator search missed, is absent until the next read. Found on 14 December: Vince's locator listed 42 full-price stores against our 40; Atlanta (Buckhead Village) and Ardmore, PA, opened in November. The Explorer says so in the footer and on every brand card. The fix is a quarterly Chrome-thread refresh: `python3 tools/store_refresh_worklist.py <folder>` builds the worklist (455 brands, priority by store count, oldest read first); the pack for the 14 December run is `jobs/briefs/refresh_store_counts_2026-12-14`. Next run: March 2027.
