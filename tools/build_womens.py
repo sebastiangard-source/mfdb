@@ -42,7 +42,14 @@ def load_ws_tenants():
         if not (any(x in c for x in ('fashion', 'specialty', 'beauty', 'home', 'shopping')) or c == 'nd'): continue
         if V.NOT_RETAIL.search(n) or V.fold(n) in drops: continue
         M.setdefault(V.fold(n), set()).add(t['center'] + (' (coming soon)' if t['status'] == 'coming_soon' else ''))
-    return {f: sorted(v) for f, v in M.items()}
+    # Scope (Sebastian, 14 Dec 2026): any WS center where more than 5 retail tenants were read.
+    n = collections.Counter(c.split(' (coming soon)')[0] for v in M.values() for c in v)
+    keep = {c for c, k in n.items() if k > 5}
+    out = {}
+    for f, v in M.items():
+        v = sorted(c for c in v if c.split(' (coming soon)')[0] in keep)
+        if v: out[f] = v
+    return out
 
 
 # Brands taken off the Other brands list by Sebastian. Paravel: its site is gone, reported shut in 2025 (ruled 20 Oct 2026).
