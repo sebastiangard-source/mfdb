@@ -564,6 +564,12 @@ def main():
     print(f'{nws} brands are WS tenants (of {len(WST)} retail tenant names)')
     data = {'built': datetime.date.today().isoformat(), 'brands': brands, 'other': other, 'ne': NE}
     tpl = open(os.path.join(ROOT, 'app/womens_template.html'), encoding='utf8').read()
+    # Version: data/womens_version.json holds it; every --deploy bumps the minor number (1.03 -> 1.04).
+    vp = os.path.join(ROOT, 'data/womens_version.json')
+    vmaj, vmin = json.load(open(vp))['v'].split('.')
+    if '--deploy' in sys.argv:
+        vmin = '%02d' % (int(vmin) + 1); json.dump({'v': f'{vmaj}.{vmin}'}, open(vp, 'w')); open(vp, 'a').write('\n')
+    tpl = tpl.replace('/*__VER__*/', f'{vmaj}.{vmin}')
     html = tpl.replace('/*__DATA__*/', 'const W = ' + json.dumps(data, ensure_ascii=False) + ';')
     os.makedirs(os.path.join(ROOT, 'dist'), exist_ok=True)
     out = os.path.join(ROOT, 'dist/womens_spectrum.html')
