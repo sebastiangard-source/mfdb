@@ -302,6 +302,7 @@ h3{font-family:'Prata',serif;font-weight:400;font-size:17px;margin:18px 0 8px}
   </details>
 </div>
 <div class="controls">
+  <button class="chip" id="rall" title="Clear the search and every filter, put the tiers back, and bring back any brands you moved or removed">reset everything</button>
   <input id="q" type="search" placeholder="Brand, town or state">
   <div class="grp"><span class="lbl tt" data-tip="How many full-price stores the brand runs in the US. Outlets, pop-ups and shops inside department stores don’t count." tabindex="0">Stores</span><div class="chips">
     <button class="chip on" data-t="mass">251+</button><button class="chip on" data-t="chain">51–250</button><button class="chip on" data-t="network">20–50</button><button class="chip on" data-t="circuit">5–19</button><button class="chip" data-t="flagship">1–4</button></div></div>
@@ -606,6 +607,7 @@ document.getElementById('creset').onclick=()=>{document.getElementById('c1').val
 document.querySelectorAll('#dials label').forEach(l=>{const i=l.querySelector('input'),bb=l.querySelector('b');
   i.addEventListener('input',()=>{const v=+i.value; DIAL[l.dataset.k]=v; bb.textContent=v?('≥ '+v):'off'; l.classList.toggle('on',!!v); renderBands(); renderIdx();});});
 document.getElementById('dreset').onclick=()=>{document.querySelectorAll('#dials label').forEach(l=>{l.querySelector('input').value=0; l.querySelector('b').textContent='off'; l.classList.remove('on');}); for(const k in DIAL) DIAL[k]=0; renderBands(); renderIdx();};
+document.getElementById('rall').onclick=()=>{applyState({t:TIERS_DEFAULT,w:'',hd:[],o:'az',sg:[],q:'',c1:200,c2:600,mv:{},r:{},d:{}}); scrollTo({top:0});};
 // Help: each labelled control carries a small "?" that opens its explanation on click (not on hover).
 (()=>{const tip=document.getElementById('tip'); let cur=null, pinned=false;
   const place=el=>{const r=el.getBoundingClientRect(); tip.style.left='0px'; tip.style.top='0px'; const w=tip.offsetWidth,hh=tip.offsetHeight;
