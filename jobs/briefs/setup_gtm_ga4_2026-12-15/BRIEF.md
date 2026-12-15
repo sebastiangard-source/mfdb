@@ -16,7 +16,7 @@ Each page will push one object to `window.dataLayer` for each event, for example
 
 `dataLayer.push({event: 'brand_open', brand: 'Alden', tier: 'Accessible', segment: 'Heritage', site: 'mens', version: '3.93.0'})`
 
-`event_spec.csv` lists the 12 events, when each fires, and its parameters. `site` is `mens`, `explorer` or `overlaps`. A page opened once with `?internal=1` will add `traffic_type: 'internal'` to every push after that.
+`event_spec.csv` lists the 13 events, when each fires, and its parameters. `site` is `mens`, `explorer` or `overlaps`. A page opened once with `?internal=1` will add `traffic_type: 'internal'` to every push after that.
 
 ## What you return
 
@@ -30,7 +30,7 @@ Work in the `mfdb` property under the `projcypr.us` account. Look at what Sebast
 2. **Property details.** Time zone United States, Eastern (Boston); currency US dollar. Change them if they are not.
 3. **Enhanced measurement.** Leave **page views** on. Turn **off** scrolls, outbound clicks, site search, video engagement and file downloads: the pages send their own versions of the useful ones. Turn **off** "page changes based on browser history events": the pages use `#brand=` links, which would count as page views.
 4. **Privacy.** Google Signals **off**. Advertising features and ad personalization **off**. Event data retention **14 months**. Don't turn on any data-sharing setting beyond what is required, and don't link Google Ads, Search Console or any other product.
-5. **Custom dimensions** (Admin > Custom definitions), scope **Event**, one for each parameter in `event_spec.csv` and for `traffic_type`, with the event parameter name as written. Description: the parameter's use in plain words. Custom metrics are not needed.
+5. **Custom dimensions** (Admin > Custom definitions), scope **Event**, one for each parameter in `event_spec.csv` (including `dial`) and for `traffic_type`, with the event parameter name as written. Description: the parameter's use in plain words. Custom metrics are not needed.
 6. **Key events** (Admin > Key events > New key event): create by name, though no event has arrived yet: `brand_open`, `brand_link_copy`, `outbound_click`, `map_link_click`, `view_import`.
 7. **Internal traffic.** Admin > Data collection and modification > Data filters: create a filter of the type **Internal Traffic**, named `Internal (Sebastian and the team)`, matching the value `internal` on the `traffic_type` parameter, and leave it in **Testing**. Don't activate it; Sebastian will after he has seen his own visits.
 8. **BigQuery (optional, ask first).** A free daily export gives the raw event list that Google Analytics reports hide when counts are small. It needs a Google Cloud project. **Don't create a Cloud project or enable billing.** If Sebastian already has a project, ask him whether to link it; otherwise write `declined` or `not offered` in `bigquery_link`.

@@ -1,13 +1,14 @@
 event,fires_when,parameters,page,key_event
-brand_open,a brand's panel or card opens,"brand; tier; segment; site; version",men's map; Explorer,yes
-brand_link_copy,"the copy link button on a brand card is used","brand; site; version",Explorer,yes
-outbound_click,"a click out to a brand's website, a store finder or a shop's own site","brand; destination (brand_site | store_finder | shop_site | map); site; version",men's map; Explorer,yes
-map_link_click,a store's map link is clicked,"brand; site; version",men's map; Explorer,yes
-view_import,"an Excel list or a saved view is imported","kind (excel | view); brands (count); site; version",Explorer; men's map,yes
-view_publish,"a view is published or copied for sharing","brands (count); site; version",Explorer; men's map,no
-tier_change,"a tier slider is released (final position only)","cut (c1 | c2); value; site; version",Explorer; men's map,no
-filter_use,"a segment, style, Fashion focus, WS tenants or other filter is changed","filter; value; site; version",Explorer; men's map,no
-brand_search,"a search is run (once the typing pauses)","query_length; results (count); site; version",Explorer; men's map,no
-store_index_open,"the store index, a region or a state group is opened","level (index | region | state); name; site; version",men's map; Explorer,no
-shop_open,"a shop's panel opens","shop; state; site; version",men's map,no
-reset_all,"the reset everything button is used","site; version",Explorer,no
+brand_open,a brand's panel or card opens,brand; tier; segment; site; version,men's map; Explorer,yes
+brand_link_copy,the copy link button on a brand card is used,brand; site; version,Explorer,yes
+outbound_click,"a click out to a brand's website, a store finder or a shop's own site",brand; destination (brand_site | store_finder | shop_site | map); site; version,men's map; Explorer,yes
+map_link_click,a store's map link is clicked,brand; site; version,men's map; Explorer,yes
+view_import,an Excel list or a saved view is imported,kind (excel | view); brands (count); site; version,Explorer; men's map,yes
+view_publish,a view is published or copied for sharing,brands (count); site; version,Explorer; men's map,no
+dial_change,"""a dial (tech, comfort, craft, style, a fabric dial, reach, a price or store dial) is released; final position only, and a switched-off dial counts as value off""","""dial; value; site; version""",men's map; Explorer,no
+tier_change,a tier slider is released (final position only),cut (c1 | c2); value; site; version,Explorer; men's map,no
+filter_use,"a segment, style, Fashion focus, WS tenants or other filter is changed",filter; value; site; version,Explorer; men's map,no
+brand_search,a search is run (once the typing pauses),query_length; results (count); site; version,Explorer; men's map,no
+store_index_open,"the store index, a region or a state group is opened",level (index | region | state); name; site; version,men's map; Explorer,no
+shop_open,a shop's panel opens,shop; state; site; version,men's map,no
+reset_all,the reset everything button is used,site; version,Explorer,no
