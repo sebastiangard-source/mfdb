@@ -116,8 +116,13 @@
  },
  "doors": {
   "c": "full",
-  "n": 2,
+  "n": 3,
   "cities": [
+   [
+    "Middleborough",
+    "MA",
+    1
+   ],
    [
     "San Francisco",
     "CA",
@@ -129,11 +134,11 @@
     1
    ]
   ],
-  "basis": "seat_wave_a 2026-10-08",
+  "basis": "seat_wave_a 2026-10-08; Middleborough MA added 2026-12-15 on Sebastian's word (the company's own store at its Taunton Street address), not yet read from the brand's locator",
   "out": 0,
   "con": 0
  },
- "cities": "2 stores across the US, including San Francisco, Washington · independent shops, and its own site",
+ "cities": "3 stores across the US, including Middleborough, San Francisco, Washington · independent shops, and its own site",
  "site": {
   "domain": "aldenshoe.com",
   "platform": "other",
@@ -182,7 +187,9 @@
   "s2": "Prep, club & course"
  },
  "region": {
-  "o": [],
+  "o": [
+   6824
+  ],
   "s": [
    76,
    127,
