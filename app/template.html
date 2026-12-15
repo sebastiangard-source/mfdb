@@ -3061,7 +3061,7 @@ function renderShop(ref){
           ).join("") + `</div>`
           + `<p class="sv-src">${brands.length} of the map's brands`
           + (p.bt && p.bt > brands.length ? `, from ${p.bt} carried in total` : "")
-          + `. A shop's list says what it buys, not what is on the rack today.</p>`
+          + `. These are the brands the shop lists as carried; what is in stock today may differ.</p>`
         : `<p>None of the map's brands are recorded here.</p>`);
   shopView.scrollTop = 0;
   shopView.classList.add("show");

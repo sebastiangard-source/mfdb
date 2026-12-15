@@ -265,7 +265,7 @@ with sync_playwright() as p:
     ck('stockist page opens with an origin', pg.eval_on_selector('#shopView','e=>e.classList.contains("show")')
        and 'ORIGIN' in sb.upper())
     ck('stockist page cites its source', 'Source:' in sb or 'confidence' in sb)
-    ck('stockist page carries its assortment caveat', 'not what is on the rack' in sb)
+    ck('stockist page carries its assortment caveat', 'what is in stock today may differ' in sb)
     ck('brand chips link out', pg.eval_on_selector_all('#shopBody .exl a','e=>e.length')>0)
     ck('every stockist page offers the visit form',
        pg.evaluate("()=>PLACES.filter(p=>p.k==='s').every(p=>visitUrl(p).startsWith('https://form.jotform.com/'))"))
