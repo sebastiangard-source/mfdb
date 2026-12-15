@@ -1,0 +1,12 @@
+# Addendum: Microsoft Clarity (free heatmaps and session recordings)
+
+Part of `setup_gtm_ga4_2026-12-15`. Do this **after** Part 2 is saved and Sebastian has said yes to publishing, in the same container `GTM-PRK58JM8`. Same rules as Parts 1 and 2: Sebastian signs in, you don't type passwords or accept terms for him, you touch nothing else.
+
+1. **Create the project.** Open clarity.microsoft.com, signed in as Sebastian (a Microsoft account; if it asks for a password, a code or a security check, stop and say so). New project: name `mfdb`, website `https://projcypr.us/mfdb/`, category Other. If a project for projcypr.us already exists, stop and ask. Note the **project ID**.
+2. **Install it through Tag Manager, not the page.** In the container, add the **Microsoft Clarity Official** tag from the Community Template Gallery (this one template is allowed; no other community template and no Custom HTML tag). Project ID from step 1, trigger **All Pages**. Leave it saved with the rest of the workspace; don't publish it separately from the Google Analytics tags. Don't edit any page.
+3. **Masking.** In Clarity, Settings > Masking: choose **Balanced**, and in step 5 confirm that typed text (the brand search box, a shop search, an imported list) shows masked in a recording. If it doesn't, choose **Strict** and say so. Don't turn on any Clarity setting that captures keystrokes or form contents.
+4. **Settings.** Leave cookies as the default. Don't turn on Copilot, AI insights, ads or marketing integrations, or any sharing with Microsoft Advertising. Don't invite users. Ask Sebastian before linking Clarity to Google Analytics (Settings > Setup > Google Analytics); link only if he says yes.
+5. **Check.** After Sebastian publishes the container, open `https://projcypr.us/mfdb/` in Tag Assistant Preview, confirm the Clarity tag fires, then look in Clarity for the visit (recordings can take up to about two hours to appear; Live and the Setup page show whether data is flowing). Open a brand, move a dial, type in the search box, and say whether the recording shows the typed text masked.
+6. **Exclude Sebastian's own visits.** Ask him for the IP address to block (Settings > Setup > Block IP addresses); don't look it up for him. Write `declined` if he'd rather not.
+
+Return in `NOTE.md`: the Clarity project ID; whether the tag is created, published and firing; the masking setting you left and what the test recording showed; and anything the interface offered differently from the steps above.
