@@ -161,7 +161,7 @@
  },
  "doors": {
   "c": "full",
-  "n": 4,
+  "n": 5,
   "cities": [
    [
     "Beverly Hills",
@@ -170,6 +170,11 @@
    ],
    [
     "Dallas",
+    "TX",
+    1
+   ],
+   [
+    "Houston",
     "TX",
     1
    ],
@@ -188,9 +193,9 @@
   "out": 0,
   "con": 0,
   "locator": "https://simkhai.com/pages/store",
-  "note": "4 own: SoHo, Beverly Hills, Dallas (Highland Park Village), Southampton."
+  "note": "5 own: SoHo, Beverly Hills, Dallas (Highland Park Village), Southampton, and River Oaks (Houston), added 15 Dec from the locator text Sebastian supplied; Bal Harbour FL (9700 Collins Ave) is listed as not open yet and is not counted."
  },
- "cities": "4 stores across the US",
+ "cities": "5 stores across the US",
  "site": {
   "domain": "simkhai.com"
  },
