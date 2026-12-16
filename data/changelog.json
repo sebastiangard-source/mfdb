@@ -1,5 +1,14 @@
 [
   {
+    "v": "3.93.0",
+    "d": "15 December 2026",
+    "lede": "The page now records which brands, dials and filters are used, on projcypr.us only.",
+    "items": [
+      "On projcypr.us the page now sends a short usage record to Google Analytics each time a brand or shop opens, a dial or filter changes, a store link or map link is clicked, or the store list opens. A search sends only how long it was, never what was typed. Nothing is sent from a saved copy, a local file or the Claude artifact.",
+      "Opening the page once with ?internal=1 marks that browser as the team's, so those visits can be left out of the counts. ?internal=0 undoes it."
+    ]
+  },
+  {
     "v": "3.92.6",
     "d": "15 December 2026",
     "lede": "The page now reports how it is used, on projcypr.us only.",
