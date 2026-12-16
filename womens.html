@@ -5,6 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <title>The Cyprus Brand Explorer</title>
+<!-- Google Tag Manager (container GTM-PRK58JM8). Loads only on projcypr.us, so the Claude artifact, a saved file or a local copy report nothing. -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  // ?internal=1 marks this browser as the team's (kept in localStorage); ?internal=0 clears it.
+  window.spectrumInternal = false;
+  try {
+    if (/[?&]internal=0(&|$)/.test(location.search)) localStorage.removeItem('spectrum_internal');
+    else if (/[?&]internal=1(&|$)/.test(location.search)) localStorage.setItem('spectrum_internal', '1');
+    window.spectrumInternal = localStorage.getItem('spectrum_internal') === '1';
+  } catch (e) {}
+  if (window.spectrumInternal) dataLayer.push({traffic_type: 'internal'});
+  if (/(^|\.)projcypr\.us$/.test(location.hostname)) {
+    gtag('js', new Date());
+    dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+    (function(){var s=document.createElement('script'); s.async=true;
+      s.src='https://www.googletagmanager.com/gtm.js?id=GTM-PRK58JM8'; document.head.appendChild(s);})();
+  }
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Prata&family=Playfair+Display:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -279,7 +298,7 @@ h3{font-family:'Prata',serif;font-weight:400;font-size:17px;margin:18px 0 8px}
     <h1>The Cyprus <span class="thin">Brand Explorer</span></h1>
     <p class="lede">Every fashion brand with its own full-price stores in the US, sorted into four price tiers, with every store listed.</p>
   </div>
-  <div class="stamp"><b>v1.08 · <span id="built"></span></b>Store lists from each brand’s own website, read once: stores opened since, or missed by a locator search, can be absent.<br>Tiers set by the starting price of a blouse and a sweater.</div>
+  <div class="stamp"><b>v1.09 · <span id="built"></span></b>Store lists from each brand’s own website, read once: stores opened since, or missed by a locator search, can be absent.<br>Tiers set by the starting price of a blouse and a sweater.</div>
   <nav class="morelinks" id="moreLinks"><span>More views</span><a href="maggies-list.html">Maggie’s list →</a><a href="overlaps.html">How the brand lists overlap →</a><a href="cake-croissant.html">Brands on CAKE and Croissant →</a><a href="ws-cake-croissant.html">WS centers, CAKE, Croissant and Rakuten+ →</a><button class="shotlink" id="shotGo2" title="A wide 16:9 layout of the brands in this view, sized for a screenshot">16:9 view</button><button class="tourlink" id="tourGo">Take the tour</button></nav>
 </header>
 
@@ -915,6 +934,99 @@ addEventListener('hashchange',()=>{const n=brandFromHash(); if(n) openBrand(n); 
   };
   document.getElementById('shotGo').onclick=open; document.getElementById('shotGo2').onclick=open;
   if(/[?&]shot\b/.test(location.search)) setTimeout(open,300);
+})();
+</script>
+<script>
+/* Usage events for Google Analytics, through the Tag Manager data layer. No names, emails or typed text are sent:
+   a search sends only its length. Each push is {event, site, version, ...}; see jobs/briefs/setup_gtm_ga4_2026-12-15/event_spec.csv. */
+(function(){
+  var SITE = 'explorer', DEBUG = /[?&]ga_debug=1/.test(location.search);
+  function $(s){ return document.querySelector(s); }
+  function ver(){ var n=$('#verNum'); if(n) return n.textContent.replace(/^v/,'').trim();
+    var b=$('.stamp b'); var m=b&&b.textContent.match(/v([\d.]+)/); return m?m[1]:''; }
+  function txt(h){ var n=h&&h.childNodes[0]; return ((n&&n.textContent)||(h&&h.textContent)||'').trim(); }
+  function track(ev, p){
+    try{
+      var o={event:ev, site:SITE, version:ver()};
+      for(var k in (p||{})) if(p[k]!==undefined && p[k]!==null && p[k]!=='') o[k]=p[k];
+      if(window.spectrumInternal) o.traffic_type='internal';
+      (window.dataLayer=window.dataLayer||[]).push(o);
+      if(DEBUG) console.log('spectrum track', o);
+    }catch(e){}
+  }
+  window.spTrack = track;
+  var lastBrand = '';
+  function tierOf(name){
+    try{
+      if(SITE==='mens'){ var el=[].slice.call(document.querySelectorAll('.brand')).filter(function(e){return e.textContent===name;})[0];
+        var b=el&&el.closest('.band'); return b?txt(b.querySelector('.band-name')):''; }
+      if(typeof W!=='undefined'){ var x=W.brands.filter(function(b){return b.n===name;})[0]; return x?x.band:''; }
+    }catch(e){} return '';
+  }
+  // A panel opening, or showing a different brand while open, is one event.
+  function watch(viewSel, bodySel, fn){
+    var v=$(viewSel), b=$(bodySel); if(!v||!b) return; var last='';
+    function check(){ if(!v.classList.contains('show')){ last=''; return; }
+      var nm=txt(b.querySelector('h2')); if(nm && nm!==last){ last=nm; fn(nm); } }
+    new MutationObserver(check).observe(v,{attributes:true,attributeFilter:['class']});
+    new MutationObserver(check).observe(b,{childList:true});
+  }
+  function brandOpen(nm){ lastBrand=nm; track('brand_open',{brand:nm, tier:tierOf(nm)}); }
+  if(SITE==='mens'){
+    watch('#detailView','#detailBody',brandOpen);
+    watch('#shopView','#shopBody',function(nm){ var s=document.querySelector('#shopBody .sv-sub'); var m=s&&s.textContent.match(/,\s*([A-Z]{2})\b/);
+      track('shop_open',{shop:nm, state:m?m[1]:''}); });
+    watch('#boutiquesView','#boBody',function(nm){ track('store_index_open',{level:/^Stores\b/.test(nm)?'index':'region', name:nm}); });
+    watch('#regionView','#regionBody',function(nm){ track('store_index_open',{level:'region', name:nm}); });
+  } else {
+    watch('#panel','#pbody',brandOpen);
+    var iv=$('#idxView'); if(iv){ var was=false; new MutationObserver(function(){ var on=iv.classList.contains('show'); if(on&&!was) track('store_index_open',{level:'index', name:'Store index'}); was=on; }).observe(iv,{attributes:true,attributeFilter:['class']}); }
+  }
+  // clicks
+  var OVER='#detailView,#shopView,#boutiquesView,#regionView,#dialView,#pricesView,#panel,#idxView,#pubView,#tour,#changelog';
+  document.addEventListener('click', function(e){
+    var t=e.target; if(!t||!t.closest) return;
+    var a=t.closest('a[href]');
+    if(a){
+      var h=a.getAttribute('href')||'';
+      if(/^https?:/i.test(h) && a.hostname!==location.hostname){
+        var map=/google\.[a-z.]+\/maps|maps\.app\.goo\.gl|maps\.apple\.com/i.test(h);
+        if(map){ var sv=a.closest('#shopView'); track('map_link_click',{brand:sv?'':lastBrand, shop:sv?txt(document.querySelector('#shopBody h2')):''}); }
+        else {
+          var inShop=!!a.closest('#shopView'), inBrand=!!a.closest('#detailView,#panel');
+          var dest=inShop?'shop_site':(/stor|locat|find/i.test(h+' '+a.textContent)?'store_finder':(inBrand?'brand_site':'other'));
+          track('outbound_click',{brand:inShop?'':lastBrand, shop:inShop?txt(document.querySelector('#shopBody h2')):'', destination:dest});
+        }
+      }
+    }
+    if(t.closest('#plink')) track('brand_link_copy',{brand:lastBrand});
+    if(t.closest('#rall,#clearAll')) track('reset_all');
+    if(t.closest('#pubGo')) track('view_publish');
+    if(t.closest('#impGo')) track('view_import',{kind:'view'});
+    var c=t.closest('.chip');
+    if(c && !c.id && !c.closest(OVER)){
+      var ks=Object.keys(c.dataset||{}); if(ks.length){ var k=ks[0];
+        setTimeout(function(){ track('filter_use',{filter:k, value:c.dataset[k]+(c.getAttribute('aria-pressed')==='false'||(!c.classList.contains('on')&&c.getAttribute('aria-pressed')===null&&/^(t|sg|seg|cert)$/.test(k))?' (off)':'')}); },0); }
+    }
+  }, true);
+  document.addEventListener('change', function(e){
+    var t=e.target; if(!t||!t.closest) return;
+    if(t.id==='wsOnly') track('filter_use',{filter:'ws_tenants', value:t.checked?'on':'off'});
+    if(t.type==='file'){ var f=t.files&&t.files[0]; if(f) track('view_import',{kind:/\.xlsx?$/i.test(f.name)?'excel':'view'}); }
+  }, true);
+  // sliders and the search box report the final position, once the movement stops
+  var timers={};
+  function later(key,fn){ clearTimeout(timers[key]); timers[key]=setTimeout(fn,700); }
+  document.addEventListener('input', function(e){
+    var t=e.target; if(!t||!t.closest) return;
+    var d;
+    if(t.type==='range' && (d=t.closest('.dial'))){ var k=d.dataset.attr; later('d'+k,function(){ track('dial_change',{dial:k, value:+t.value===0?'off':t.value}); }); }
+    else if(t.type==='range' && (d=t.closest('#dials label'))){ var k2=d.dataset.k; later('d'+k2,function(){ track('dial_change',{dial:k2, value:+t.value===0?'off':t.value}); }); }
+    else if(t.id==='c1'||t.id==='c2'){ later(t.id,function(){ track('tier_change',{cut:t.id, value:t.value}); }); }
+    else if(t.id==='brandSearch'||t.id==='q'){ later('q',function(){ var n=t.value.trim().length; if(n<2) return;
+      var r=''; try{ r=SITE==='mens'?document.querySelectorAll('.brand:not(.out)').length:document.querySelectorAll('#bands button.b:not(.out)').length; }catch(x){}
+      track('brand_search',{query_length:n, results:r}); }); }
+  }, true);
 })();
 </script>
 </body>
