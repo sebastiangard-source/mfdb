@@ -923,6 +923,8 @@
   #detailView .rel{max-width:900px;margin:0 0 8px;padding:0;list-style:none;font-size:13px;line-height:1.5;display:flex;flex-wrap:wrap;gap:4px 18px}
   #detailView .rel li{display:inline-flex;align-items:baseline;gap:4px}
   #detailView .rel a{color:inherit;font-weight:600;text-decoration:underline;text-decoration-color:#B7BFC2;text-underline-offset:2px}
+  #detailView .rel-all{font:600 12px inherit;font-family:inherit;margin:2px 0 8px;padding:3px 10px;border:1px solid #B7BFC2;border-radius:12px;background:#fff;color:inherit;cursor:pointer}
+  #detailView .rel li[hidden]{display:none}
   #detailView .rel-i{font:italic 600 10px Georgia,serif;width:15px;height:15px;line-height:13px;padding:0;border:1px solid #B7BFC2;border-radius:50%;background:#fff;color:var(--ink-faint,#7a7a70);cursor:pointer}
   #detailView .rel-i:hover,#detailView .rel-i:focus-visible{border-color:#333;color:#333}
   #detailView #detailBody{position:relative}
@@ -2455,10 +2457,16 @@ function relatedWhy(name, r){
 function relatedHTML(name){
   const rows = (RELATED[name]||[]).filter(r=>BRAND_ELS.some(x=>x.textContent===r[0]));
   if(!rows.length) return "";
-  const li = rows.map(r=>`<li><a href="#brand=${encodeURIComponent(r[0])}" data-brand="${esc(r[0])}">${esc(r[0])}</a>`
+  const SHOW = 12;
+  const li = rows.map((r,i)=>`<li${i>=SHOW?' class="rel-more" hidden':''}><a href="#brand=${encodeURIComponent(r[0])}" data-brand="${esc(r[0])}">${esc(r[0])}</a>`
     + `<button type="button" class="rel-i" aria-label="Why ${esc(r[0])} is related" data-why="${esc(relatedWhy(name, r))}">i</button></li>`).join("");
-  return `<h3>Related brands</h3><ul class="rel">${li}</ul><div class="rel-pop" id="relPop" role="status" hidden></div>`;
+  const more = rows.length>SHOW ? `<button type="button" class="rel-all" data-n="${rows.length-SHOW}">Show ${rows.length-SHOW} more</button>` : "";
+  return `<h3>Related brands</h3><ul class="rel">${li}</ul>${more}<div class="rel-pop" id="relPop" role="status" hidden></div>`;
 }
+detailBody.addEventListener("click", e=>{
+  const m = e.target.closest(".rel-all"); if(!m) return;
+  detailBody.querySelectorAll(".rel-more").forEach(x=>x.hidden=false); m.remove();
+});
 document.addEventListener("click", e=>{ const pp=document.getElementById("relPop"); if(pp && !e.target.closest(".rel-i")) pp.hidden = true; }, true);
 document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ const pp=document.getElementById("relPop"); if(pp && !pp.hidden){ pp.hidden = true; e.stopPropagation(); } } }, true);
 detailBody.addEventListener("click", e=>{

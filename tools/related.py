@@ -111,4 +111,18 @@ def compute(brands, places):
                 rows.append([b, 'near', sg or '']); seen.add(b)
         if rows:
             out[a] = rows
+    # Reciprocal: if A lists B, B lists A. A missing return row is added with the mirrored kind
+    # (A's step up is B's step down), so the two cards always agree. Lists can pass the caps this way.
+    mirror = {'shops': 'shops', 'like': 'like', 'near': 'near', 'up': 'down', 'down': 'up'}
+    have = {a: {r[0] for r in rows} for a, rows in out.items()}
+    add = []
+    for a, rows in out.items():
+        for b, kind, detail in rows:
+            if a not in have.get(b, set()):
+                add.append((b, [a, mirror[kind], detail]))
+    for b, row in add:
+        out.setdefault(b, []).append(row); have.setdefault(b, set()).add(row[0])
+    lane = {'shops': 0, 'like': 1, 'up': 2, 'down': 3, 'near': 4}
+    for a in out:
+        out[a].sort(key=lambda r: lane[r[1]])   # stable: keeps each lane's own ranking
     return out
