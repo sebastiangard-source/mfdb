@@ -920,11 +920,14 @@
   #detailView h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:22px 0 6px;
     color:var(--ink-faint,#7a7a70);font-weight:600}
   #detailView .dv-prose{max-width:900px;font-size:13px;line-height:1.55;margin:0 0 8px}
-  #detailView .rel{max-width:900px;margin:0 0 8px;padding:0;list-style:none;font-size:13px;line-height:1.5}
-  #detailView .rel li{display:flex;gap:8px;align-items:baseline;padding:3px 0;border-bottom:1px solid #ECEEEF}
-  #detailView .rel a{color:inherit;font-weight:600;text-decoration:underline;text-decoration-color:#B7BFC2;text-underline-offset:2px;white-space:nowrap}
-  #detailView .rel .rel-why{color:var(--ink-faint,#7a7a70)}
-  #detailView .rel .rel-tag{flex:0 0 auto;min-width:88px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-faint,#7a7a70)}
+  #detailView .rel{max-width:900px;margin:0 0 8px;padding:0;list-style:none;font-size:13px;line-height:1.5;display:flex;flex-wrap:wrap;gap:4px 18px}
+  #detailView .rel li{display:inline-flex;align-items:baseline;gap:4px}
+  #detailView .rel a{color:inherit;font-weight:600;text-decoration:underline;text-decoration-color:#B7BFC2;text-underline-offset:2px}
+  #detailView .rel-i{font:italic 600 10px Georgia,serif;width:15px;height:15px;line-height:13px;padding:0;border:1px solid #B7BFC2;border-radius:50%;background:#fff;color:var(--ink-faint,#7a7a70);cursor:pointer}
+  #detailView .rel-i:hover,#detailView .rel-i:focus-visible{border-color:#333;color:#333}
+  #detailView #detailBody{position:relative}
+  #detailView .rel-pop{position:absolute;z-index:5;width:260px;padding:8px 10px;font-size:12.5px;line-height:1.45;background:#fff;color:#222;border:1px solid #B7BFC2;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.14)}
+  #detailView .rel-pop[hidden]{display:none}
   /* Sit at the right edge of the content column, not the viewport: at 2560px the
    old fixed right:22px put the button a thousand pixels from the text it closes.
    The max() keeps it on screen when the window is narrower than the column. */
@@ -2436,18 +2439,39 @@ let currentBrand = null;
 // active filters have put out. If the current brand is itself filtered out (a deep
 // link into a filtered page) the full order is used so the buttons still work.
 // Related brands: built at release from the stockist links and the register dials (tools/related.py).
-// Every row says why it is there; a brand with no strong match shows nothing.
-function relatedHTML(name){
-  const rows = RELATED[name]; if(!rows || !rows.length) return "";
+// The card shows the names; the reason for each sits behind its (i) button.
+function relatedWhy(name, r){
   const lab = k=>DIMLABEL[k] || k;
-  const tag = {shops:"Same shops", like:"Same character", up:"Step up", down:"Step down"};
   const bandOf = b=>{const el=BRAND_ELS.find(x=>x.textContent===b); return el ? el.closest(".band").querySelector(".band-name").textContent : "";};
-  const li = rows.filter(r=>BRAND_ELS.some(x=>x.textContent===r[0])).map(r=>{
-    const why = r[1]==="shops" ? `sold in ${r[2]} of the same shops` : (r[1]==="like" ? "" : bandOf(r[0]) + " \u00b7 ") + "both strong on " + r[2].map(lab).join(", ");
-    return `<li><span class="rel-tag">${tag[r[1]]}</span><span><a href="#brand=${encodeURIComponent(r[0])}" data-brand="${esc(r[0])}">${esc(r[0])}</a> <span class="rel-why">${esc(why)}</span></span></li>`;
-  }).join("");
-  return li ? `<h3>Related brands</h3><ul class="rel">${li}</ul>` : "";
+  const both = Array.isArray(r[2]) ? "both strong on " + r[2].map(lab).join(", ") : "";
+  switch(r[1]){
+    case "shops": return `Sold in ${r[2]} of the same independent shops as ${name}.`;
+    case "like":  return `Same character as ${name}: ${both}.`;
+    case "up":    return `One tier up (${bandOf(r[0])}), with a similar character: ${both}.`;
+    case "down":  return `One tier down (${bandOf(r[0])}), with a similar character: ${both}.`;
+    default:      return r[2] ? `Same segment as ${name} (${r[2]}), with a similar focus profile.` : `Same tier as ${name}, with a similar focus profile.`;
+  }
 }
+function relatedHTML(name){
+  const rows = (RELATED[name]||[]).filter(r=>BRAND_ELS.some(x=>x.textContent===r[0]));
+  if(!rows.length) return "";
+  const li = rows.map(r=>`<li><a href="#brand=${encodeURIComponent(r[0])}" data-brand="${esc(r[0])}">${esc(r[0])}</a>`
+    + `<button type="button" class="rel-i" aria-label="Why ${esc(r[0])} is related" data-why="${esc(relatedWhy(name, r))}">i</button></li>`).join("");
+  return `<h3>Related brands</h3><ul class="rel">${li}</ul><div class="rel-pop" id="relPop" role="status" hidden></div>`;
+}
+document.addEventListener("click", e=>{ const pp=document.getElementById("relPop"); if(pp && !e.target.closest(".rel-i")) pp.hidden = true; }, true);
+document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ const pp=document.getElementById("relPop"); if(pp && !pp.hidden){ pp.hidden = true; e.stopPropagation(); } } }, true);
+detailBody.addEventListener("click", e=>{
+  const b = e.target.closest(".rel-i"); const pop = document.getElementById("relPop");
+  if(!pop) return;
+  if(!b){ pop.hidden = true; return; }
+  e.preventDefault(); e.stopPropagation();
+  if(!pop.hidden && pop.dataset.for === b.getAttribute("aria-label")){ pop.hidden = true; return; }
+  pop.textContent = b.dataset.why; pop.dataset.for = b.getAttribute("aria-label"); pop.hidden = false;
+  const host = pop.parentElement.getBoundingClientRect(), r = b.getBoundingClientRect();
+  pop.style.top = (r.bottom - host.top + detailBody.scrollTop + 6) + "px";
+  pop.style.left = Math.max(0, Math.min(r.left - host.left - 8, host.width - 270)) + "px";
+});
 function brandNeighbours(name){
   const all = BRAND_ELS.map(b=>b.textContent.trim());
   const vis = BRAND_ELS.filter(b=>!b.classList.contains("out")).map(b=>b.textContent.trim());

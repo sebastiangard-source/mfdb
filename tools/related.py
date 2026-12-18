@@ -15,10 +15,11 @@ SPARSE = ['ivy', 'prep', 'street', 'status', 'finbro', 'ital', 'boat', 'avant', 
 # dials scored on every brand, where 1-2 is the baseline: only a 3 or more is a character.
 DENSE = ['western', 'rock', 'workwear', 'outdoor', 'surf', 'logo', 'shoes']
 FOCUS = ['tech', 'comfort', 'craft', 'style']
-MIN_SHARED = 2          # shared character dials needed before a match counts
-MIN_SCORE = 0.40        # strict cutoff (0-1)
+MIN_SHARED = 1          # shared character dials needed before a match counts
+MIN_SCORE = 0.22        # cutoff (0-1); loosened 18 Dec so every brand has a list
 MIN_SHOPS = 2           # shops two brands must share to be called "sold in the same shops"
-CAPS = {'shops': 3, 'like': 3}
+CAPS = {'shops': 4, 'like': 5, 'step': 2}
+FILL_TO = 8             # brands with fewer rows are filled from their own segment, then their own tier
 
 
 def _vec(rec):
@@ -88,9 +89,26 @@ def compute(brands, places):
                 continue
             rows.append([b, 'like', why]); seen.add(b); k += 1
         for d, kind in ((1, 'up'), (-1, 'down')):
+            k = 0
             for s, b, why in res.get(d, []):
-                if b not in seen:
-                    rows.append([b, kind, why]); seen.add(b); break
+                if b not in seen and k < CAPS['step']:
+                    rows.append([b, kind, why]); seen.add(b); k += 1
+        # fill: same segment first, then same tier, nearest focus profile first
+        if len(rows) < FILL_TO:
+            def fd(b):
+                x = [abs(foc[a][k] - foc[b][k]) for k in FOCUS if isinstance(foc[a].get(k), int) and isinstance(foc[b].get(k), int)]
+                return sum(x) / len(x) if x else 9
+            cand = []
+            for b in vec:
+                if b in seen:
+                    continue
+                same_seg = bool(seg[a]) and seg[a] == seg[b]
+                same_band = band[a] == band[b]
+                if same_seg or same_band:
+                    cand.append((0 if same_seg else 1, 0 if same_band else 1, fd(b), b, seg[a] if same_seg else None))
+            cand.sort()
+            for _, _, _, b, sg in cand[:FILL_TO - len(rows)]:
+                rows.append([b, 'near', sg or '']); seen.add(b)
         if rows:
             out[a] = rows
     return out
