@@ -920,6 +920,11 @@
   #detailView h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin:22px 0 6px;
     color:var(--ink-faint,#7a7a70);font-weight:600}
   #detailView .dv-prose{max-width:900px;font-size:13px;line-height:1.55;margin:0 0 8px}
+  #detailView .rel{max-width:900px;margin:0 0 8px;padding:0;list-style:none;font-size:13px;line-height:1.5}
+  #detailView .rel li{display:flex;gap:8px;align-items:baseline;padding:3px 0;border-bottom:1px solid #ECEEEF}
+  #detailView .rel a{color:inherit;font-weight:600;text-decoration:underline;text-decoration-color:#B7BFC2;text-underline-offset:2px;white-space:nowrap}
+  #detailView .rel .rel-why{color:var(--ink-faint,#7a7a70)}
+  #detailView .rel .rel-tag{flex:0 0 auto;min-width:88px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-faint,#7a7a70)}
   /* Sit at the right edge of the content column, not the viewport: at 2560px the
    old fixed right:22px put the button a thousand pixels from the text it closes.
    The max() keeps it on screen when the window is narrower than the column. */
@@ -1587,6 +1592,7 @@ const FKEYS = ["denim","cashmere","linen","cotton","wool","synth"];
 /*@@SKI@@*/
 /*@@SCANDI@@*/
 /*@@PLACES@@*/
+/*@@RELATED@@*/
 /*@@REGION@@*/
 // Plain-English respellings, stress in caps. 67 of 198 brands; a brand absent from
 // here has not been judged easy \u2014 it has not been assessed.
@@ -2429,6 +2435,19 @@ let currentBrand = null;
 // Brand order is the spectrum as drawn: DOM order of the chips, skipping any the
 // active filters have put out. If the current brand is itself filtered out (a deep
 // link into a filtered page) the full order is used so the buttons still work.
+// Related brands: built at release from the stockist links and the register dials (tools/related.py).
+// Every row says why it is there; a brand with no strong match shows nothing.
+function relatedHTML(name){
+  const rows = RELATED[name]; if(!rows || !rows.length) return "";
+  const lab = k=>DIMLABEL[k] || k;
+  const tag = {shops:"Same shops", like:"Same character", up:"Step up", down:"Step down"};
+  const bandOf = b=>{const el=BRAND_ELS.find(x=>x.textContent===b); return el ? el.closest(".band").querySelector(".band-name").textContent : "";};
+  const li = rows.filter(r=>BRAND_ELS.some(x=>x.textContent===r[0])).map(r=>{
+    const why = r[1]==="shops" ? `sold in ${r[2]} of the same shops` : (r[1]==="like" ? "" : bandOf(r[0]) + " \u00b7 ") + "both strong on " + r[2].map(lab).join(", ");
+    return `<li><span class="rel-tag">${tag[r[1]]}</span><span><a href="#brand=${encodeURIComponent(r[0])}" data-brand="${esc(r[0])}">${esc(r[0])}</a> <span class="rel-why">${esc(why)}</span></span></li>`;
+  }).join("");
+  return li ? `<h3>Related brands</h3><ul class="rel">${li}</ul>` : "";
+}
 function brandNeighbours(name){
   const all = BRAND_ELS.map(b=>b.textContent.trim());
   const vis = BRAND_ELS.filter(b=>!b.classList.contains("out")).map(b=>b.textContent.trim());
@@ -2533,7 +2552,8 @@ function renderDetail(name){
              + `</p>`;})()}
     <h3>Where</h3>
     ${p(CITIES[name] ? CITIES[name] : "")}
-    ${p("<b>Trait line:</b> " + (traitLineFull(el) || "(none — no dial at 4 or 5)"))}`;
+    ${p("<b>Trait line:</b> " + (traitLineFull(el) || "(none — no dial at 4 or 5)"))}
+    ${relatedHTML(name)}`;
   // A new brand starts at the top. Without this the overlay keeps the scroll
   // position of the brand you were just reading, so the next one opens midway down.
   detailView.scrollTop = 0;
@@ -2606,7 +2626,7 @@ detailBody.addEventListener("click", e=>{
 });
 document.getElementById("detailClose").addEventListener("click", closeDetail);
 detailBody.addEventListener("click", e=>{
-  const a = e.target.closest(".pg-nav a[data-brand]");
+  const a = e.target.closest(".pg-nav a[data-brand], .rel a[data-brand]");
   if(!a) return;
   e.preventDefault(); e.stopPropagation();
   renderDetail(a.dataset.brand);
@@ -4530,7 +4550,9 @@ const VERSION = CHANGELOG[0].v;
     new MutationObserver(check).observe(v,{attributes:true,attributeFilter:['class']});
     new MutationObserver(check).observe(b,{childList:true});
   }
-  function brandOpen(nm){ lastBrand=nm; track('brand_open',{brand:nm, tier:tierOf(nm)}); }
+  var relPending=null;
+  document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('#detailBody .rel a[data-brand]'); if(a) relPending=a.dataset.brand; },true);
+  function brandOpen(nm){ lastBrand=nm; var p={brand:nm, tier:tierOf(nm)}; if(relPending===nm){ p.kind='related'; } relPending=null; track('brand_open',p); }
   if(SITE==='mens'){
     watch('#detailView','#detailBody',brandOpen);
     watch('#shopView','#shopBody',function(nm){ var s=document.querySelector('#shopBody .sv-sub'); var m=s&&s.textContent.match(/,\s*([A-Z]{2})\b/);

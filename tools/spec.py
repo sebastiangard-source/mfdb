@@ -11,6 +11,7 @@ spec.py — shared library for every Spectrum tool.
 Nothing else parses the HTML, and nothing else knows which const a field maps to.
 """
 import json, os, re, unicodedata, collections
+import related
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'data')
@@ -218,6 +219,7 @@ def consts(data):
         bands[rec['band']]['brands'].append(row)
     out['DATA'] = bands
     out['PLACES'] = data.places
+    out['RELATED'] = related.compute(data.brands, data.places)
     out['CHANGELOG'] = data.changelog
     out['RUBRIC'] = data.rubric
     out['SUBREGION'] = collections.OrderedDict((f'{st}|{c}', lab) for st, labs in data.regions.items() for lab, cities in labs.items() for c in cities)

@@ -1,5 +1,15 @@
 [
   {
+    "v": "3.94.0",
+    "d": "18 December 2026",
+    "lede": "Each brand now lists related brands, and says why.",
+    "items": [
+      "At the foot of a brand's card, a Related brands list shows up to eight names: brands sold in the same independent shops, brands of the same character (the register dials they share), and the nearest match one price tier up and one tier down. Each row gives its reason.",
+      "The cutoff is strict. A brand with no strong match shows nothing rather than a weak one, so about three in ten brands have no list yet.",
+      "Related brands are worked out when the page is built from the shop links and the dials; nothing about them is entered by hand."
+    ]
+  },
+  {
     "v": "3.93.0",
     "d": "15 December 2026",
     "lede": "The page now records which brands, dials and filters are used, on projcypr.us only.",
