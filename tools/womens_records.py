@@ -61,6 +61,7 @@ HAND = {'Aritzia': ('Premium', 'core-garment rule, 13 Oct: the $28 ribbed baby t
         'Suzie Kondi': ('Accessible', 'for ruling, 14 Oct: its only sweater is a $2,295 made-to-order hand-knit, not a staple; seated on the $325 shirt entry beside $295 track pants (thread proposal)'),
         'Miguelina': ('Accessible', 'ruled 14 Oct: resort house with no sweater; tops from $215 and dresses from $495, not the $423 blouse alone (thread proposal)'),
         'Ann Taylor': ('Premium', 'core-garment rule, for ruling, 15 Dec: the $34.50 tee is one online-exclusive style 50 cents under the $35 line (the next tee is $39.50), and the cheapest named blouse is $84.50, so the rule as written reads Basic on picks that are not its core tee and blouse; blouse and sweater entries average about $70-85, Premium (thread proposal)'),
+        'Vera Bradley': ('Premium', 'no garment band, for ruling, 18 Dec: the clothing line is 19 sleepwear and sherpa-fleece styles (3.2% of revenue) with no tee, sweater, jeans, trousers or dress, so the garment rule cannot run; seated on bag prices, a quilted-cotton core of about $65-$185 regular with leather to about $300 (thread proposal)'),
         'GUESS': ('Premium', 'core-garment rule, 13 Oct: the $69 cropped shirt is not its core shirt; the plain Cotton Shirt is $89 (thread re-read)')}
 
 # Ruled 15 Oct: a house whose range is not clothing carries no fabric dials; the figures stay in the return.
@@ -69,7 +70,8 @@ NO_FABRIC = {n: 'no fabric dials (ruled 15 Oct): ' + why for n, why in [
     ('ERES', 'swim and lingerie house'), ('ViX Paula Hermanny', 'swim house'), ('Agua Bendita', 'swim house'),
     ('Eberjey', 'sleepwear house'), ('HANRO', 'underwear and sleepwear house'), ('Jockey', 'underwear house'), ('Wacoal', 'lingerie house'),
     ('Cozy Earth', 'bedding and loungewear house'), ('Barefoot Dreams®', 'blankets and loungewear house'),
-    ('Monique Lhuillier', 'held: only 13 of 80 sampled styles publish a composition')]}
+    ('Monique Lhuillier', 'held: only 13 of 80 sampled styles publish a composition'),
+    ('Vera Bradley', 'handbag house: clothing is 19 sleepwear and fleece styles, 3.2% of revenue')]}
 NOT_WOMENS = {'Kartik Research', 'Sanderlak'}  # Kartik: women's menu empty on its own US store (price pass 2); Sanderlak: menswear-led, ruled 14 Oct → men's map
 # Ruled 14 Oct: leather and suede are not an elevated material, so a leather piece is never an outerwear high.
 # Where the thread named the top non-leather piece, it is used; the rest show the entry only until re-read.
