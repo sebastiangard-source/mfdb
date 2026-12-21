@@ -7,90 +7,175 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Prata&family=Playfair+Display:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--cream:#F6F4EF;--ink:#1E1E1B;--ink-soft:#4E4C45;--ink-faint:#6B695F;--hairline:#DCD8CC;--green:#123B2B;--t2:#7FA07A;--t3:#7E96B8}
+:root{--cream:#F6F4EF;--ink:#1E1E1B;--ink-soft:#4E4C45;--ink-faint:#6B695F;--hairline:#DCD8CC;--green:#123B2B}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:#E9E6DD}
-body{overflow:hidden;font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;color:var(--ink)}
-#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;background:var(--cream);transform-origin:center center;overflow:hidden;
-  padding:54px 72px 40px;display:flex;flex-direction:column}
-#stage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+body{background:var(--cream);color:var(--ink);font-family:'Inter',sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;
   background:repeating-linear-gradient(0deg,rgba(43,36,30,.022) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(43,36,30,.018) 0 1px,transparent 1px 3px)}
-#stage>*{position:relative}
-header{padding-bottom:22px;border-bottom:1px solid var(--hairline)}
-h1{font-family:'Prata',serif;font-weight:400;font-size:68px;line-height:1;letter-spacing:-.01em}
+main{position:relative;flex:1;display:flex;flex-direction:column;min-height:100vh;padding:30px 48px 14px;max-width:2000px;width:100%;margin:0 auto}
+header{display:flex;gap:40px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--hairline)}
+h1{font-family:'Prata',serif;font-weight:400;font-size:clamp(34px,4vw,54px);line-height:1;letter-spacing:-.01em}
 h1 .thin{color:var(--ink-faint)}
-.lede{font-family:'Playfair Display',serif;font-size:23px;line-height:1.4;color:var(--ink-soft);margin-top:14px;max-width:1500px}
-#chart{flex:1;min-height:0;margin-top:14px;display:flex;align-items:center}
-svg{display:block}
-footer{display:flex;align-items:center;gap:26px;margin-top:12px;font-size:14px;color:var(--ink-faint)}
-footer .sw{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:7px}
-footer .src{margin-left:auto}
-@media print{@page{size:1920px 1080px;margin:0}html,body{background:#fff}#stage{transform:none!important;left:0;top:0}}
+.lede{font-family:'Playfair Display',serif;font-size:clamp(15px,1.3vw,19px);line-height:1.4;color:var(--ink-soft);margin-top:10px;max-width:980px}
+.stats{display:flex;gap:26px;flex-wrap:wrap}
+.stat b{display:block;font-family:'Prata',serif;font-weight:400;font-size:clamp(24px,2.4vw,34px);line-height:1.05}
+.stat span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)}
+.controls{display:flex;gap:18px 26px;flex-wrap:wrap;align-items:center;margin:14px 0 4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin-right:2px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border:1px solid var(--hairline);border-radius:999px;background:transparent;font:inherit;font-size:13px;font-weight:500;color:var(--ink-soft);cursor:pointer}
+.chip i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.chip small{font-size:11px;color:var(--ink-faint);font-weight:400}
+.chip.on{background:#fff;border-color:var(--ink);color:var(--ink)}
+.chip:not(.on){opacity:.55}
+.chip:hover{border-color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--hairline);border-radius:999px;overflow:hidden}
+.seg button{padding:6px 14px;border:0;background:transparent;font:inherit;font-size:13px;font-weight:500;color:var(--ink-soft);cursor:pointer}
+.seg button.on{background:var(--green);color:#fff}
+.ck{display:inline-flex;gap:7px;align-items:center;font-size:13px;color:var(--ink-soft);cursor:pointer}
+.ck input{accent-color:var(--green)}
+.rng{display:inline-flex;gap:9px;align-items:center;font-size:13px;color:var(--ink-soft)}
+.rng input{width:130px;accent-color:var(--green)}
+.rng b{min-width:22px;color:var(--ink)}
+.sr input{padding:7px 14px;border:1px solid var(--hairline);border-radius:999px;background:#fff;font:inherit;font-size:13px;width:210px}
+#matches{font-size:12.5px;color:var(--ink-faint);min-height:19px;margin:2px 0 0}
+#matches b{color:var(--ink);font-weight:600}
+#chart{position:relative;flex:1 1 0;min-height:360px}
+#chart svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--hairline);border-radius:10px;padding:9px 13px;font-size:13px;line-height:1.45;box-shadow:0 6px 22px rgba(30,30,27,.12);display:none;z-index:5;white-space:nowrap}
+#tip b{font-size:14.5px}
+#tip .sub{color:var(--ink-faint);font-size:12px}
+footer{font-size:12px;color:var(--ink-faint);margin-top:8px;line-height:1.5}
 </style></head>
 <body>
-<div id="stage">
+<main>
 <header>
- <h1>The long tail <span class="thin">of store counts</span></h1>
- <p class="lede" id="lede"></p>
+ <div>
+  <h1>The long tail <span class="thin">of store counts</span></h1>
+  <p class="lede" id="lede"></p>
+ </div>
+ <div class="stats" id="stats"></div>
 </header>
-<div id="chart"></div>
-<footer>
- <span><span class="sw" style="background:var(--t2)"></span>Tier 2</span>
- <span><span class="sw" style="background:var(--t3)"></span>Tier 3</span>
- <span class="src">Full-price US stores per brand, as shown in the Cyprus Brand Explorer, 21 December 2026. Chico's and Talbots (Tier 2) are left out.</span>
-</footer>
+<div class="controls">
+ <div class="chips" id="tiers"><span class="lbl">Tiers</span></div>
+ <div class="chips"><span class="lbl">Scale</span><span class="seg" id="scale"><button data-v="lin" class="on">Linear</button><button data-v="log">Log</button></span></div>
+ <label class="ck"><input type="checkbox" id="cum"> Cumulative share of stores</label>
+ <label class="rng"><span class="lbl">Minimum stores</span><input type="range" id="min" min="5" max="100" step="1" value="5"><b id="minv">5</b></label>
+ <span class="sr"><input id="q" type="search" placeholder="Find a brand" autocomplete="off"></span>
 </div>
+<div id="matches"></div>
+<div id="chart"><div id="tip"></div></div>
+<footer>Full-price US stores per brand, as shown in the Cyprus Brand Explorer, 21 December 2026. Brands with 5 or more stores, tiered brands only: Ulta, Sephora, Warby Parker and the other untiered shops are not on this page. Tier 1 is mass market; Tier 4 is the luxury houses.</footer>
+</main>
 <script>
-var R=[{"n": "White House Black Market", "s": 274, "t": 2}, {"n": "J.Jill", "s": 257, "t": 2}, {"n": "Soma", "s": 254, "t": 2}, {"n": "Athleta", "s": 234, "t": 2}, {"n": "Anthropologie", "s": 223, "t": 2}, {"n": "Free People", "s": 168, "t": 2}, {"n": "Madewell", "s": 162, "t": 2}, {"n": "Altar'd State", "s": 116, "t": 2}, {"n": "Lilly Pulitzer", "s": 114, "t": 2}, {"n": "Evereve", "s": 113, "t": 2}, {"n": "Ann Taylor", "s": 96, "t": 2}, {"n": "Aritzia", "s": 78, "t": 2}, {"n": "Tory Burch", "s": 65, "t": 3}, {"n": "Reformation", "s": 64, "t": 2}, {"n": "Michael Kors", "s": 60, "t": 2}, {"n": "Eileen Fisher", "s": 52, "t": 3}, {"n": "Veronica Beard", "s": 45, "t": 3}, {"n": "Steve Madden", "s": 43, "t": 2}, {"n": "GUESS", "s": 36, "t": 2}, {"n": "Kate Spade New York", "s": 35, "t": 2}, {"n": "Alice + Olivia", "s": 32, "t": 3}, {"n": "Marc Jacobs", "s": 31, "t": 3}, {"n": "Zimmermann", "s": 31, "t": 3}, {"n": "Jenni Kayne", "s": 30, "t": 3}, {"n": "LoveShackFancy", "s": 28, "t": 3}, {"n": "Vera Bradley", "s": 26, "t": 2}, {"n": "SKIMS", "s": 23, "t": 2}, {"n": "7 For All Mankind", "s": 21, "t": 2}, {"n": "Beyond Yoga", "s": 17, "t": 2}, {"n": "Maje", "s": 16, "t": 3}, {"n": "Max Mara", "s": 16, "t": 3}, {"n": "Splendid", "s": 16, "t": 2}, {"n": "Anine Bing", "s": 15, "t": 3}, {"n": "True Religion", "s": 15, "t": 2}, {"n": "Vilebrequin", "s": 15, "t": 3}, {"n": "Ganni", "s": 14, "t": 3}, {"n": "Hill House Home", "s": 13, "t": 2}, {"n": "NIC+ZOE", "s": 13, "t": 2}, {"n": "Lafayette 148", "s": 12, "t": 3}, {"n": "Roller Rabbit", "s": 12, "t": 2}, {"n": "STAUD", "s": 12, "t": 3}, {"n": "TWP", "s": 12, "t": 3}, {"n": "Wolford", "s": 11, "t": 3}, {"n": "UGG®", "s": 10, "t": 2}, {"n": "Varley", "s": 10, "t": 2}, {"n": "ba&sh", "s": 10, "t": 3}, {"n": "La Ligne", "s": 9, "t": 2}, {"n": "DÔEN", "s": 8, "t": 3}, {"n": "FARM Rio", "s": 8, "t": 2}, {"n": "Nili Lotan", "s": 8, "t": 3}, {"n": "A.L.C.", "s": 7, "t": 3}, {"n": "Cult Gaia", "s": 7, "t": 3}, {"n": "Frances Valentine", "s": 7, "t": 2}, {"n": "L'AGENCE", "s": 7, "t": 3}, {"n": "Alexander Wang", "s": 6, "t": 3}, {"n": "Camilla", "s": 6, "t": 3}, {"n": "Eberjey", "s": 6, "t": 2}, {"n": "Lela Rose", "s": 6, "t": 3}, {"n": "Ruti", "s": 6, "t": 3}, {"n": "M.M.LaFleur", "s": 5, "t": 2}, {"n": "Re/Done", "s": 5, "t": 3}, {"n": "Rene Ruiz", "s": 5, "t": 3}, {"n": "Simkhai", "s": 5, "t": 3}, {"n": "Still Here", "s": 5, "t": 3}, {"n": "TOTEME", "s": 5, "t": 3}, {"n": "ViX Paula Hermanny", "s": 5, "t": 2}, {"n": "Cinq à Sept", "s": 4, "t": 3}, {"n": "ERES", "s": 4, "t": 3}, {"n": "Fleur Du Mal", "s": 4, "t": 3}, {"n": "GUEST IN RESIDENCE", "s": 4, "t": 3}, {"n": "Good American", "s": 4, "t": 2}, {"n": "Loeffler Randall", "s": 4, "t": 3}, {"n": "Rains", "s": 4, "t": 2}, {"n": "Sam Edelman", "s": 4, "t": 2}, {"n": "Ulla Johnson", "s": 4, "t": 3}, {"n": "prAna", "s": 4, "t": 2}, {"n": "Agua Bendita", "s": 3, "t": 2}, {"n": "Cozy Earth", "s": 3, "t": 2}, {"n": "Favorite Daughter", "s": 3, "t": 2}, {"n": "Guizio", "s": 3, "t": 2}, {"n": "IRO", "s": 3, "t": 3}, {"n": "La DoubleJ", "s": 3, "t": 3}, {"n": "3.1 Phillip Lim", "s": 2, "t": 3}, {"n": "ARGENT", "s": 2, "t": 3}, {"n": "CAMI NYC", "s": 2, "t": 3}, {"n": "HATCH Collection", "s": 2, "t": 2}, {"n": "Joe's", "s": 2, "t": 2}, {"n": "KALLMEYER", "s": 2, "t": 3}, {"n": "LESET", "s": 2, "t": 3}, {"n": "Marina Rinaldi", "s": 2, "t": 3}, {"n": "SACHIN BABI", "s": 2, "t": 3}, {"n": "SILVIA TCHERASSI", "s": 2, "t": 3}, {"n": "SIMONMILLER", "s": 2, "t": 3}, {"n": "Sporty & Rich", "s": 2, "t": 3}, {"n": "Suzie Kondi", "s": 2, "t": 3}, {"n": "Tanya Taylor", "s": 2, "t": 3}, {"n": "Tibi", "s": 2, "t": 3}, {"n": "We Norwegians", "s": 2, "t": 3}, {"n": "AFLALO", "s": 1, "t": 3}, {"n": "Another Tomorrow", "s": 1, "t": 3}, {"n": "B SIDES", "s": 1, "t": 3}, {"n": "Barefoot Dreams®", "s": 1, "t": 2}, {"n": "CO", "s": 1, "t": 3}, {"n": "Cara Cara", "s": 1, "t": 3}, {"n": "Ciao Lucia", "s": 1, "t": 3}, {"n": "Diane von Furstenberg", "s": 1, "t": 3}, {"n": "EB Denim", "s": 1, "t": 3}, {"n": "Elan", "s": 1, "t": 2}, {"n": "Extreme Cashmere", "s": 1, "t": 3}, {"n": "Generation Love", "s": 1, "t": 3}, {"n": "Jamie Haller", "s": 1, "t": 3}, {"n": "Kiyonna", "s": 1, "t": 2}, {"n": "Lauren Manoogian", "s": 1, "t": 3}, {"n": "Le Monde Béryl", "s": 1, "t": 2}, {"n": "Lilysilk", "s": 1, "t": 2}, {"n": "MAISON MAYLE", "s": 1, "t": 3}, {"n": "MOTHER", "s": 1, "t": 3}, {"n": "Mestiza New York", "s": 1, "t": 3}, {"n": "Miguelina", "s": 1, "t": 3}, {"n": "Miss Circle", "s": 1, "t": 2}, {"n": "NYDJ", "s": 1, "t": 2}, {"n": "R13", "s": 1, "t": 3}, {"n": "RIXO", "s": 1, "t": 3}, {"n": "Retrofête", "s": 1, "t": 3}, {"n": "Róhe", "s": 1, "t": 3}, {"n": "Sanctuary", "s": 1, "t": 2}, {"n": "Sea", "s": 1, "t": 3}, {"n": "Terez", "s": 1, "t": 3}, {"n": "The Frankie Shop", "s": 1, "t": 2}, {"n": "Toccin", "s": 1, "t": 3}, {"n": "Victoria Beckham", "s": 1, "t": 3}], REF=[["Lululemon", 382], ["American Eagle", 523]], S={"N": 131, "TOT": 3199, "head": 1915, "mid": 1156, "tail": 128, "headN": 10, "midN": 55, "tailN": 66, "single": 33, "median": 5, "pct": [60, 36, 4]};
+var ALL=[{"n":"American Eagle","s":523,"t":1,"g":"Mainstream contemporary","m":0},{"n":"Chico's","s":441,"t":2,"g":"Classic & career","m":0},{"n":"Lululemon","s":382,"t":2,"g":"Performance & athleisure","m":0},{"n":"LOFT","s":358,"t":1,"g":"Classic & career","m":0},{"n":"Talbots","s":351,"t":2,"g":"Classic & career","m":0},{"n":"Vans","s":299,"t":1,"g":"Street & sport culture","m":0},{"n":"White House Black Market","s":274,"t":2,"g":"Classic & career","m":0},{"n":"J.Jill","s":257,"t":2,"g":"Classic & career","m":0},{"n":"Soma","s":254,"t":2,"g":"Intimates, lounge & swim","m":0},{"n":"Athleta","s":234,"t":2,"g":"Performance & athleisure","m":0},{"n":"Express","s":226,"t":1,"g":"Mainstream contemporary","m":0},{"n":"Anthropologie","s":223,"t":2,"g":"Resort & boho","m":0},{"n":"J.McLaughlin","s":192,"t":2,"g":"Prep, club & course","m":0},{"n":"Jos. A. Bank","s":185,"t":1,"g":"Tailoring & craft","m":1},{"n":"Aerie","s":183,"t":1,"g":"Intimates, lounge & swim","m":0},{"n":"Free People","s":168,"t":2,"g":"Resort & boho","m":0},{"n":"Urban Outfitters","s":163,"t":1,"g":"Mainstream contemporary","m":0},{"n":"Madewell","s":162,"t":2,"g":"Mainstream contemporary","m":0},{"n":"Abercrombie & Fitch","s":154,"t":1,"g":"Mainstream contemporary","m":0},{"n":"Gap","s":150,"t":1,"g":"Basics & essentials","m":0},{"n":"Alo","s":147,"t":3,"g":"Performance & athleisure","m":0},{"n":"Banana Republic","s":123,"t":2,"g":"Mainstream contemporary","m":0},{"n":"Altar'd State","s":116,"t":2,"g":"Mainstream contemporary","m":0},{"n":"J.Crew","s":114,"t":2,"g":"Prep, club & course","m":0},{"n":"Lilly Pulitzer","s":114,"t":2,"g":"Prep, club & course","m":0},{"n":"Vuori","s":114,"t":2,"g":"Performance & athleisure","m":0},{"n":"Evereve","s":113,"t":2,"g":"Mainstream contemporary","m":0},{"n":"Zara","s":102,"t":1,"g":"Mainstream contemporary","m":0},{"n":"Ann Taylor","s":96,"t":2,"g":"","m":0},{"n":"Faherty","s":92,"t":2,"g":"Outdoor & coast","m":0},{"n":"Levi's","s":92,"t":1,"g":"Heritage & workwear","m":0},{"n":"New Balance","s":91,"t":1,"g":"Performance & athleisure","m":0},{"n":"Johnston & Murphy","s":89,"t":2,"g":"Basics & essentials","m":0},{"n":"Uniqlo","s":89,"t":1,"g":"Basics & essentials","m":0},{"n":"Louis Vuitton","s":85,"t":4,"g":"Signature luxury","m":0},{"n":"Aritzia","s":78,"t":2,"g":"Mainstream contemporary","m":0},{"n":"Gucci","s":74,"t":4,"g":"Signature luxury","m":0},{"n":"Vineyard Vines","s":74,"t":2,"g":"Prep, club & course","m":0},{"n":"UNTUCKit","s":69,"t":2,"g":"Basics & essentials","m":0},{"n":"Carhartt","s":68,"t":1,"g":"Heritage & workwear","m":0},{"n":"BOSS","s":66,"t":3,"g":"Tailoring & craft","m":0},{"n":"Tecovas","s":66,"t":2,"g":"Heritage & workwear","m":0},{"n":"Tory Burch","s":65,"t":3,"g":"Prep, club & course","m":0},{"n":"Reformation","s":64,"t":2,"g":"Mainstream contemporary","m":0},{"n":"Mango","s":62,"t":1,"g":"Mainstream contemporary","m":0},{"n":"Brandy Melville","s":61,"t":1,"g":"Basics & essentials","m":0},{"n":"L.L.Bean","s":61,"t":1,"g":"Outdoor & coast","m":0},{"n":"The North Face","s":61,"t":1,"g":"Outdoor & coast","m":0},{"n":"Michael Kors","s":60,"t":2,"g":"Mainstream contemporary","m":0},{"n":"Marine Layer","s":57,"t":2,"g":"Outdoor & coast","m":0},{"n":"TravisMathew","s":57,"t":2,"g":"Prep, club & course","m":0},{"n":"Allen Edmonds","s":55,"t":3,"g":"Tailoring & craft","m":1},{"n":"Brooks Brothers","s":53,"t":2,"g":"Prep, club & course","m":0},{"n":"Lucky Brand","s":53,"t":1,"g":"Denim houses","m":0},{"n":"Dr. Martens","s":52,"t":3,"g":"Rock & rebel","m":1},{"n":"Eileen Fisher","s":52,"t":3,"g":"Modern minimal","m":0},{"n":"Indochino","s":48,"t":2,"g":"Tailoring & craft","m":1},{"n":"State & Liberty","s":48,"t":2,"g":"Tailoring & craft","m":1},{"n":"Bonobos","s":47,"t":2,"g":"Mainstream contemporary","m":1},{"n":"Saint Laurent","s":46,"t":4,"g":"Runway houses","m":0},{"n":"Golden Goose","s":45,"t":4,"g":"Hype & drop culture","m":0},{"n":"Veronica Beard","s":45,"t":3,"g":"Mainstream contemporary","m":0},{"n":"Polo Ralph Lauren","s":44,"t":3,"g":"Prep, club & course","m":0},{"n":"Buck Mason","s":43,"t":2,"g":"Basics & essentials","m":0},{"n":"Burberry","s":43,"t":4,"g":"Runway houses","m":0},{"n":"Steve Madden","s":43,"t":2,"g":"Shoes & accessories houses","m":0},{"n":"Vince","s":42,"t":3,"g":"Modern minimal","m":0},{"n":"Hermès","s":41,"t":4,"g":"Quiet luxury","m":0},{"n":"Southern Tide","s":41,"t":2,"g":"Prep, club & course","m":0},{"n":"Nike","s":40,"t":1,"g":"Street & sport culture","m":0},{"n":"Rothy's","s":40,"t":2,"g":"Basics & essentials","m":1},{"n":"Suitsupply","s":39,"t":3,"g":"Tailoring & craft","m":1},{"n":"Arc'teryx","s":38,"t":2,"g":"Outdoor & coast","m":0},{"n":"Ferragamo","s":37,"t":4,"g":"Runway houses","m":0},{"n":"Bottega Veneta","s":36,"t":4,"g":"Quiet luxury","m":0},{"n":"Dior","s":36,"t":4,"g":"Runway houses","m":0},{"n":"GUESS","s":36,"t":2,"g":"Mainstream contemporary","m":0},{"n":"Rag & Bone","s":36,"t":3,"g":"Mainstream contemporary","m":0},{"n":"Kate Spade New York","s":35,"t":2,"g":"Shoes & accessories houses","m":0},{"n":"Orvis","s":34,"t":2,"g":"Outdoor & coast","m":0},{"n":"Brunello Cucinelli","s":33,"t":4,"g":"Quiet luxury","m":0},{"n":"Prada","s":33,"t":4,"g":"Avant-garde designers","m":0},{"n":"Alice + Olivia","s":32,"t":3,"g":"Mainstream contemporary","m":0},{"n":"Marc Jacobs","s":31,"t":3,"g":"Shoes & accessories houses","m":0},{"n":"Patagonia","s":31,"t":2,"g":"Outdoor & coast","m":0},{"n":"Zimmermann","s":31,"t":3,"g":"Romantic & feminine","m":0},{"n":"Jenni Kayne","s":30,"t":3,"g":"Modern minimal","m":0},{"n":"Moncler","s":30,"t":4,"g":"Signature luxury","m":0},{"n":"Chanel","s":29,"t":4,"g":"Signature luxury","m":0},{"n":"Dolce&Gabbana","s":29,"t":4,"g":"Signature luxury","m":0},{"n":"Balenciaga","s":28,"t":4,"g":"Avant-garde designers","m":0},{"n":"Lacoste","s":28,"t":2,"g":"Prep, club & course","m":0},{"n":"LoveShackFancy","s":28,"t":3,"g":"Romantic & feminine","m":0},{"n":"Lucchese","s":28,"t":3,"g":"Heritage & workwear","m":0},{"n":"Vera Bradley","s":26,"t":2,"g":"","m":0},{"n":"Versace","s":26,"t":4,"g":"Signature luxury","m":0},{"n":"Zegna","s":26,"t":4,"g":"Tailoring & craft","m":1},{"n":"Peter Millar","s":25,"t":2,"g":"Prep, club & course","m":0},{"n":"RRL","s":25,"t":2,"g":"Heritage & workwear","m":0},{"n":"James Perse","s":24,"t":3,"g":"Basics & essentials","m":0},{"n":"johnnie-O","s":24,"t":2,"g":"Prep, club & course","m":0},{"n":"Cole Haan","s":23,"t":3,"g":"Shoes & accessories houses","m":0},{"n":"Ralph Lauren Purple Label","s":23,"t":4,"g":"Tailoring & craft","m":1},{"n":"SKIMS","s":23,"t":2,"g":"Intimates, lounge & swim","m":0},{"n":"Todd Snyder","s":23,"t":3,"g":"Tailoring & craft","m":1},{"n":"Rhone","s":22,"t":2,"g":"Performance & athleisure","m":0},{"n":"7 For All Mankind","s":21,"t":2,"g":"Denim houses","m":0},{"n":"EDIKTED","s":21,"t":1,"g":"Mainstream contemporary","m":0},{"n":"Fjällräven","s":21,"t":2,"g":"Outdoor & coast","m":0},{"n":"Loro Piana","s":21,"t":4,"g":"Quiet luxury","m":0},{"n":"PAIGE","s":21,"t":3,"g":"Denim houses","m":0},{"n":"Columbia","s":20,"t":1,"g":"Outdoor & coast","m":0},{"n":"Fendi","s":20,"t":4,"g":"Runway houses","m":0},{"n":"Zadig & Voltaire","s":20,"t":3,"g":"Rock & rebel","m":0},{"n":"adidas","s":20,"t":1,"g":"Street & sport culture","m":0},{"n":"Amiri","s":19,"t":4,"g":"Hype & drop culture","m":0},{"n":"Celine","s":19,"t":4,"g":"Runway houses","m":0},{"n":"On","s":19,"t":2,"g":"Performance & athleisure","m":0},{"n":"Valentino","s":19,"t":4,"g":"Runway houses","m":0},{"n":"Ariat","s":18,"t":1,"g":"Heritage & workwear","m":0},{"n":"Canada Goose","s":18,"t":3,"g":"Outdoor & coast","m":0},{"n":"Jimmy Choo","s":18,"t":4,"g":"Shoes & accessories houses","m":0},{"n":"Loewe","s":18,"t":4,"g":"Avant-garde designers","m":0},{"n":"Rip Curl","s":18,"t":1,"g":"Outdoor & coast","m":0},{"n":"St. John","s":18,"t":4,"g":"Classic & career","m":0},{"n":"AllSaints","s":17,"t":2,"g":"Rock & rebel","m":0},{"n":"Beyond Yoga","s":17,"t":2,"g":"Performance & athleisure","m":0},{"n":"Frame","s":17,"t":3,"g":"Denim houses","m":0},{"n":"Cotopaxi","s":16,"t":1,"g":"Outdoor & coast","m":0},{"n":"Maje","s":16,"t":3,"g":"Mainstream contemporary","m":0},{"n":"Max Mara","s":16,"t":3,"g":"Quiet luxury","m":0},{"n":"Rails","s":16,"t":2,"g":"Mainstream contemporary","m":0},{"n":"Splendid","s":16,"t":2,"g":"Basics & essentials","m":0},{"n":"Anine Bing","s":15,"t":3,"g":"Fashion insider","m":0},{"n":"Pendleton","s":15,"t":2,"g":"Heritage & workwear","m":0},{"n":"Sandro","s":15,"t":3,"g":"Mainstream contemporary","m":0},{"n":"True Religion","s":15,"t":2,"g":"Denim houses","m":0},{"n":"Under Armour","s":15,"t":1,"g":"Performance & athleisure","m":0},{"n":"Vilebrequin","s":15,"t":3,"g":"Resort & boho","m":0},{"n":"Birkenstock","s":14,"t":2,"g":"Basics & essentials","m":1},{"n":"Diesel","s":14,"t":3,"g":"Rock & rebel","m":0},{"n":"Ganni","s":14,"t":3,"g":"Fashion insider","m":0},{"n":"John Varvatos","s":14,"t":3,"g":"Rock & rebel","m":1},{"n":"Lands' End","s":14,"t":1,"g":"Basics & essentials","m":0},{"n":"Malbon","s":14,"t":3,"g":"Prep, club & course","m":0},{"n":"Balmain","s":13,"t":4,"g":"Signature luxury","m":0},{"n":"Charles Tyrwhitt","s":13,"t":2,"g":"Tailoring & craft","m":1},{"n":"Hill House Home","s":13,"t":2,"g":"Romantic & feminine","m":0},{"n":"Muji","s":13,"t":1,"g":"Basics & essentials","m":0},{"n":"NIC+ZOE","s":13,"t":2,"g":"Classic & career","m":0},{"n":"Stio","s":13,"t":2,"g":"Outdoor & coast","m":0},{"n":"Theory","s":13,"t":3,"g":"Modern minimal","m":0},{"n":"True Classic","s":13,"t":1,"g":"Basics & essentials","m":0},{"n":"COS","s":12,"t":2,"g":"Modern minimal","m":0},{"n":"Filson","s":12,"t":2,"g":"Heritage & workwear","m":0},{"n":"Giorgio Armani","s":12,"t":4,"g":"Tailoring & craft","m":0},{"n":"Hoka","s":12,"t":2,"g":"Performance & athleisure","m":0},{"n":"Kith","s":12,"t":2,"g":"Hype & drop culture","m":0},{"n":"Lafayette 148","s":12,"t":3,"g":"Classic & career","m":0},{"n":"Roller Rabbit","s":12,"t":2,"g":"Resort & boho","m":0},{"n":"STAUD","s":12,"t":3,"g":"Fashion insider","m":0},{"n":"TWP","s":12,"t":3,"g":"Modern minimal","m":0},{"n":"Chloé","s":11,"t":4,"g":"Runway houses","m":0},{"n":"Everlane","s":11,"t":2,"g":"Basics & essentials","m":0},{"n":"Mizzen+Main","s":11,"t":2,"g":"Performance & athleisure","m":1},{"n":"Wolford","s":11,"t":3,"g":"Intimates, lounge & swim","m":0},{"n":"120% Lino","s":10,"t":3,"g":"Prep, club & course","m":0},{"n":"Greyson","s":10,"t":2,"g":"Prep, club & course","m":0},{"n":"Kiton","s":10,"t":4,"g":"Tailoring & craft","m":0},{"n":"Orlebar Brown","s":10,"t":3,"g":"Prep, club & course","m":1},{"n":"Patrick James","s":10,"t":2,"g":"Basics & essentials","m":1},{"n":"Thom Browne","s":10,"t":4,"g":"Avant-garde designers","m":0},{"n":"Tom Ford","s":10,"t":4,"g":"Runway houses","m":0},{"n":"UGG®","s":10,"t":2,"g":"Shoes & accessories houses","m":0},{"n":"Varley","s":10,"t":2,"g":"Performance & athleisure","m":0},{"n":"ba&sh","s":10,"t":3,"g":"Mainstream contemporary","m":0},{"n":"A.P.C.","s":9,"t":3,"g":"Fashion insider","m":0},{"n":"Akris","s":9,"t":4,"g":"Quiet luxury","m":0},{"n":"Chubbies","s":9,"t":1,"g":"Prep, club & course","m":1},{"n":"G-Star","s":9,"t":2,"g":"Mainstream contemporary","m":0},{"n":"Helly Hansen","s":9,"t":2,"g":"Outdoor & coast","m":0},{"n":"La Ligne","s":9,"t":2,"g":"Prep, club & course","m":0},{"n":"Marni","s":9,"t":4,"g":"Avant-garde designers","m":0},{"n":"Miu Miu","s":9,"t":4,"g":"Runway houses","m":0},{"n":"Peserico","s":9,"t":4,"g":"Tailoring & craft","m":0},{"n":"Rodd & Gunn","s":9,"t":2,"g":"Basics & essentials","m":1},{"n":"A Bathing Ape","s":8,"t":3,"g":"Hype & drop culture","m":0},{"n":"DÔEN","s":8,"t":3,"g":"Romantic & feminine","m":0},{"n":"Eleventy","s":8,"t":4,"g":"Tailoring & craft","m":0},{"n":"FARM Rio","s":8,"t":2,"g":"Resort & boho","m":0},{"n":"Givenchy","s":8,"t":4,"g":"Runway houses","m":0},{"n":"Isabel Marant","s":8,"t":3,"g":"Fashion insider","m":0},{"n":"Maison Margiela","s":8,"t":4,"g":"Avant-garde designers","m":0},{"n":"Nili Lotan","s":8,"t":3,"g":"Modern minimal","m":0},{"n":"Roark","s":8,"t":2,"g":"Outdoor & coast","m":0},{"n":"Sid Mashburn","s":8,"t":3,"g":"Fashion insider","m":1},{"n":"Tod's","s":8,"t":4,"g":"Quiet luxury","m":0},{"n":"Undefeated","s":8,"t":2,"g":"Street & sport culture","m":1},{"n":"A.L.C.","s":7,"t":3,"g":"Mainstream contemporary","m":0},{"n":"AG","s":7,"t":2,"g":"Denim houses","m":0},{"n":"Acne Studios","s":7,"t":4,"g":"Fashion insider","m":0},{"n":"Blundstone","s":7,"t":3,"g":"Basics & essentials","m":1},{"n":"Brioni","s":7,"t":4,"g":"Tailoring & craft","m":0},{"n":"Cult Gaia","s":7,"t":3,"g":"Resort & boho","m":0},{"n":"Etro","s":7,"t":4,"g":"Runway houses","m":0},{"n":"Frances Valentine","s":7,"t":2,"g":"Prep, club & course","m":0},{"n":"Isaia","s":7,"t":4,"g":"Tailoring & craft","m":0},{"n":"L'AGENCE","s":7,"t":3,"g":"Denim houses","m":0},{"n":"McQueen","s":7,"t":4,"g":"Avant-garde designers","m":0},{"n":"Alexander Wang","s":6,"t":3,"g":"Fashion insider","m":0},{"n":"Camilla","s":6,"t":3,"g":"Resort & boho","m":0},{"n":"Carolina Herrera","s":6,"t":4,"g":"Runway houses","m":0},{"n":"Danner","s":6,"t":3,"g":"Outdoor & coast","m":0},{"n":"Eberjey","s":6,"t":2,"g":"Intimates, lounge & swim","m":0},{"n":"Lela Rose","s":6,"t":3,"g":"Occasion & evening","m":0},{"n":"Madhappy","s":6,"t":3,"g":"Hype & drop culture","m":0},{"n":"Ruti","s":6,"t":3,"g":"Classic & career","m":0},{"n":"Stefano Ricci","s":6,"t":4,"g":"Tailoring & craft","m":1},{"n":"Supreme","s":6,"t":3,"g":"Hype & drop culture","m":1},{"n":"Aether Apparel","s":5,"t":3,"g":"Outdoor & coast","m":0},{"n":"Ami Paris","s":5,"t":3,"g":"Fashion insider","m":0},{"n":"Brain Dead","s":5,"t":3,"g":"Hype & drop culture","m":1},{"n":"Gianvito Rossi","s":5,"t":4,"g":"Shoes & accessories houses","m":0},{"n":"Khaite","s":5,"t":4,"g":"Modern minimal","m":0},{"n":"M.M.LaFleur","s":5,"t":2,"g":"Classic & career","m":0},{"n":"Oscar de la Renta","s":5,"t":4,"g":"Runway houses","m":0},{"n":"Outerknown","s":5,"t":2,"g":"Outdoor & coast","m":0},{"n":"Re/Done","s":5,"t":3,"g":"Denim houses","m":0},{"n":"Redvanly","s":5,"t":2,"g":"Prep, club & course","m":1},{"n":"Rene Ruiz","s":5,"t":3,"g":"Occasion & evening","m":0},{"n":"Rick Owens","s":5,"t":4,"g":"Avant-garde designers","m":0},{"n":"Rowan","s":5,"t":3,"g":"Basics & essentials","m":0},{"n":"Salomon","s":5,"t":1,"g":"Outdoor & coast","m":0},{"n":"Simkhai","s":5,"t":3,"g":"Mainstream contemporary","m":0},{"n":"Still Here","s":5,"t":3,"g":"Denim houses","m":0},{"n":"Sunspel","s":5,"t":3,"g":"Basics & essentials","m":0},{"n":"TOTEME","s":5,"t":3,"g":"Modern minimal","m":0},{"n":"Thursday Boot","s":5,"t":2,"g":"Basics & essentials","m":0},{"n":"ViX Paula Hermanny","s":5,"t":2,"g":"Resort & boho","m":0}];
+var TN={1:'Tier 1',2:'Tier 2',3:'Tier 3',4:'Tier 4',0:'Unscored'};
+var TC={1:'#BBA766',2:'#7FA07A',3:'#7E96B8',4:'#A9788A',0:'#A8A59A'};
 var NS='http://www.w3.org/2000/svg';
-function fmt(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')}
-document.getElementById('lede').textContent='Every Tier 2 and Tier 3 brand, ranked by US stores: '+S.N+' brands and '+fmt(S.TOT)+' stores. The ten largest hold '+S.pct[0]+'% of them. The '+S.tailN+' smallest hold '+S.pct[2]+'%, and the median brand has '+S.median+' stores.';
-var W=1776,H=740,L=58,Rm=8,T=8,B=46,PW=W-L-Rm,PH=H-T-B,YMAX=560,slot=PW/R.length,bw=slot*0.78,sy=PH/YMAX;
-var C={t2:'#7FA07A',t3:'#7E96B8',ink:'#1E1E1B',faint:'#6B695F',line:'#DCD8CC'};
-var svg=document.createElementNS(NS,'svg');svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox','0 0 '+W+' '+H);
-function el(n,a,txt){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e}
-function X(i){return L+i*slot}
-function Y(v){return T+PH-v*sy}
-// bands
-el('rect',{x:X(0),y:T,width:S.headN*slot,height:PH,fill:'rgba(18,59,43,.06)'});
-el('rect',{x:X(R.length-S.tailN),y:T,width:S.tailN*slot,height:PH,fill:'rgba(70,90,130,.06)'});
-// grid and y axis
-[0,100,200,300,400,500].forEach(function(v){
-  el('line',{x1:L,x2:W-Rm,y1:Y(v),y2:Y(v),stroke:C.line,'stroke-width':v?1:1.5});
-  el('text',{x:L-10,y:Y(v)+5,'text-anchor':'end','font-size':14,fill:C.faint,'font-family':'Inter,sans-serif'},v);
+var st={tiers:{},scale:'lin',cum:false,min:5,q:''};
+var present=[];ALL.forEach(function(r){if(present.indexOf(r.t)<0)present.push(r.t)});present.sort();
+present.forEach(function(t){st.tiers[t]=true});
+function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function pct(x){return Math.round(100*x)}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+var tw=document.getElementById('tiers');
+present.forEach(function(t){
+  var n=ALL.filter(function(r){return r.t===t}).length;
+  var b=document.createElement('button');b.className='chip on';b.dataset.t=t;
+  b.innerHTML='<i style="background:'+TC[t]+'"></i>'+TN[t]+' <small>'+n+'</small>';
+  b.onclick=function(){st.tiers[t]=!st.tiers[t];b.classList.toggle('on',st.tiers[t]);draw()};
+  tw.appendChild(b);
 });
-// bars
-R.forEach(function(r,i){
-  var h=Math.max(r.s*sy,1.2);
-  var b=el('rect',{x:X(i)+(slot-bw)/2,y:Y(0)-h,width:bw,height:h,fill:r.t===2?C.t2:C.t3,rx:1});
-  var t=document.createElementNS(NS,'title');t.textContent=r.n+': '+r.s+' stores (Tier '+r.t+')';b.appendChild(t);
-});
-// reference lines
-REF.forEach(function(r){
-  el('line',{x1:L,x2:W-Rm,y1:Y(r[1]),y2:Y(r[1]),stroke:C.ink,'stroke-width':1.6,'stroke-dasharray':'7 6',opacity:.75});
-  el('text',{x:W-Rm-4,y:Y(r[1])-9,'text-anchor':'end','font-size':19,'font-weight':500,fill:C.ink,'font-family':'Inter,sans-serif'},'One '+r[0]+': '+r[1]+' stores');
-});
-// band labels
-function label(x,y,cap,pct,line1,line2){
-  el('text',{x:x,y:y,'font-size':13,'letter-spacing':'1.2','font-weight':600,fill:C.faint,'font-family':'Inter,sans-serif'},cap);
-  el('text',{x:x,y:y+54,'font-size':56,fill:C.ink,'font-family':'Prata,serif'},pct+'%');
-  el('text',{x:x,y:y+82,'font-size':19,fill:C.ink,'font-family':'Inter,sans-serif'},line1);
-  if(line2)el('text',{x:x,y:y+106,'font-size':15,fill:C.faint,'font-family':'Inter,sans-serif'},line2);
+document.querySelectorAll('#scale button').forEach(function(b){b.onclick=function(){st.scale=b.dataset.v;document.querySelectorAll('#scale button').forEach(function(x){x.classList.toggle('on',x===b)});draw()}});
+document.getElementById('cum').onchange=function(){st.cum=this.checked;draw()};
+document.getElementById('min').oninput=function(){st.min=+this.value;document.getElementById('minv').textContent=this.value;draw()};
+document.getElementById('q').oninput=function(){st.q=this.value.trim().toLowerCase();draw()};
+
+var G={};
+function draw(){
+  var box=document.getElementById('chart');
+  var W=Math.max(520,box.clientWidth),H=Math.max(360,box.clientHeight);
+  var R=ALL.filter(function(r){return st.tiers[r.t]&&r.s>=st.min});
+  var N=R.length,TOT=R.reduce(function(a,r){return a+r.s},0);
+  var sEl=document.getElementById('stats'),lede=document.getElementById('lede');
+  if(!N){sEl.innerHTML='';lede.textContent='No brands match these filters.';var o=box.querySelector('svg');if(o)o.remove();G={n:0};return}
+  var top=Math.min(10,N),halfN=Math.floor(N/2);
+  var head=R.slice(0,top).reduce(function(a,r){return a+r.s},0);
+  var tail=R.slice(N-halfN).reduce(function(a,r){return a+r.s},0);
+  var med=R.map(function(r){return r.s}).sort(function(a,b){return a-b})[Math.floor(N/2)];
+  sEl.innerHTML=[[N,'brands'],[fmt(TOT),'stores'],[pct(head/TOT)+'%','held by the top '+top],[pct(tail/TOT)+'%','held by the smaller half'],[med,'median brand']].map(function(x){return '<div class="stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('');
+  lede.textContent='Every Explorer brand with '+(st.min>5?st.min+' or more':'more than 4')+' US stores, ranked from most to fewest. The ten largest hold '+pct(head/TOT)+'% of the stores shown, and the smaller half of the brands hold '+pct(tail/TOT)+'%.';
+  var L=58,Rt=st.cum?54:12,T=12,B=40,PW=W-L-Rt,PH=H-T-B,slot=PW/N,bw=Math.max(1.4,slot*0.78);
+  var maxv=R[0].s,minv=R[N-1].s,Y,ticks,yb;
+  if(st.scale==='lin'){
+    var step=maxv>400?100:maxv>200?50:maxv>80?20:10,ymax=Math.ceil(maxv*1.04/step)*step;
+    Y=function(v){return T+PH-v/ymax*PH};ticks=[];for(var v=0;v<=ymax;v+=step)ticks.push(v);yb=0;
+  }else{
+    var ymin=Math.max(1,Math.floor(minv*0.8)),ymax2=maxv*1.25,lo=Math.log(ymin),hi=Math.log(ymax2);
+    Y=function(v){return T+PH-(Math.log(v)-lo)/(hi-lo)*PH};
+    ticks=[1,2,5,10,20,50,100,200,500,1000].filter(function(v){return v>=ymin&&v<=ymax2});yb=ymin;
+  }
+  var X=function(i){return L+i*slot};
+  var svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('preserveAspectRatio','none');
+  var old=box.querySelector('svg');if(old)old.remove();box.insertBefore(svg,box.firstChild);
+  function el(n,a,txt){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e}
+  var F="Inter,sans-serif";
+  if(halfN>=2){el('rect',{x:X(N-halfN),y:T,width:halfN*slot,height:PH,fill:'rgba(70,90,130,.06)'});
+    el('text',{x:X(N-halfN)+10,y:T+PH-Math.min(PH*0.25,70),'font-size':13,'font-weight':600,'letter-spacing':'1.1',fill:'#6B695F','font-family':F},'THE SMALLER HALF: '+pct(tail/TOT)+'% OF STORES')}
+  ticks.forEach(function(v){
+    el('line',{x1:L,x2:W-Rt,y1:Y(v),y2:Y(v),stroke:'#DCD8CC','stroke-width':1});
+    el('text',{x:L-9,y:Y(v)+4,'text-anchor':'end','font-size':12,fill:'#6B695F','font-family':F},v);
+  });
+  el('line',{x1:L,x2:W-Rt,y1:T+PH,y2:T+PH,stroke:'#C9C4B6','stroke-width':1.5});
+  var q=st.q,hit=[],base=Y(yb);
+  var bars=R.map(function(r,i){
+    var m=q&&r.n.toLowerCase().indexOf(q)>=0;if(m)hit.push(i);
+    var y=Y(r.s);
+    return el('rect',{x:X(i)+(slot-bw)/2,y:y,width:bw,height:Math.max(base-y,1.2),fill:TC[r.t],rx:1,opacity:q&&!m?.22:1});
+  });
+  if(st.cum){
+    var c=0,pts=R.map(function(r,i){c+=r.s;return [X(i)+slot/2,T+PH-(c/TOT)*PH]});
+    el('path',{d:'M'+pts.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1)}).join(' L'),fill:'none',stroke:'#1E1E1B','stroke-width':2,opacity:.8});
+    [0,25,50,75,100].forEach(function(p){el('text',{x:W-Rt+8,y:T+PH-p/100*PH+4,'font-size':12,fill:'#1E1E1B','font-family':F},p+'%')});
+  }
+  var idx=q?hit.slice(0,8):(st.scale==='lin'?R.slice(0,Math.min(10,N)).map(function(_,i){return i}):[]);
+  var lastY=-99,lastX=-99,lastW=0;
+  idx.forEach(function(i){
+    var r=R[i],bx=X(i)+slot/2,topY=Y(r.s),ly=Math.max(T+13,topY-9);
+    var t=el('text',{x:bx-2,y:ly,'font-size':13,'font-weight':500,fill:'#1E1E1B','font-family':F},r.n+' '+r.s);
+    var len=t.getComputedTextLength();
+    if(bx-2+len>W-Rt-2)t.setAttribute('x',W-Rt-2-len);
+    var x0=+t.getAttribute('x');
+    if(x0<lastX+lastW+4&&Math.abs(ly-lastY)<17){ly=lastY+17;t.setAttribute('y',ly)}
+    if(topY-ly>12)el('line',{x1:bx,x2:bx,y1:ly+4,y2:topY-1,stroke:'#1E1E1B','stroke-width':1,opacity:.55});
+    lastY=ly;lastX=x0;lastW=len;
+    if(q)bars[i].setAttribute('stroke','#1E1E1B');
+  });
+  var xt=[1,10,25,50,100,150,200,250,300].filter(function(k){return k<=N});if(xt.indexOf(N)<0&&N-xt[xt.length-1]>N*0.06)xt.push(N);
+  xt.forEach(function(k){el('text',{x:X(k-1)+slot/2,y:T+PH+19,'text-anchor':'middle','font-size':12,fill:'#6B695F','font-family':F},k)});
+  el('text',{x:L+PW/2,y:H-5,'text-anchor':'middle','font-size':12,'letter-spacing':'.7',fill:'#6B695F','font-family':F},'BRANDS, RANKED FROM MOST STORES TO FEWEST');
+  var cur=el('rect',{x:0,y:T,width:Math.max(slot,2),height:PH,fill:'rgba(30,30,27,.07)',visibility:'hidden'});
+  G={n:N,R:R,L:L,slot:slot,PW:PW,T:T,PH:PH,TOT:TOT,svg:svg,cur:cur,W:W,H:H};
+  var mt=document.getElementById('matches');
+  mt.innerHTML=!q?'':(hit.length?hit.slice(0,6).map(function(i){return '<b>'+esc(R[i].n)+'</b> #'+(i+1)+', '+R[i].s+' stores'}).join(' · ')+(hit.length>6?' · +'+(hit.length-6)+' more':''):'No brand with that name in this view.');
 }
-label(X(0)+10,T+88,'THE '+S.headN+' LARGEST',S.pct[0],fmt(S.head)+' of '+fmt(S.TOT)+' stores','Led by '+R[0].n+' '+R[0].s+', '+R[1].n+' '+R[1].s);
-label(X(S.headN)+14,T+250,'THE NEXT '+S.midN,S.pct[1],fmt(S.mid)+' stores',null);
-label(X(R.length-S.tailN)+14,T+250,'THE '+S.tailN+' SMALLEST',S.pct[2],fmt(S.tail)+' stores','Half of all brands');
-// single-store bracket
-var sx0=X(R.length-S.single),sx1=X(R.length),by=Y(0)-52;
-el('path',{d:'M'+sx0+' '+(by+10)+' V'+by+' H'+(sx1-2)+' V'+(by+10),fill:'none',stroke:C.ink,'stroke-width':1.4});
-el('text',{x:(sx0+sx1)/2,y:by-12,'text-anchor':'middle','font-size':18,'font-weight':500,fill:C.ink,'font-family':'Inter,sans-serif'},S.single+' brands have a single store');
-// x axis
-[1,10,25,50,75,100,R.length].forEach(function(k){
-  el('text',{x:X(k-1)+slot/2,y:Y(0)+22,'text-anchor':'middle','font-size':14,fill:C.faint,'font-family':'Inter,sans-serif'},k);
+var chart=document.getElementById('chart'),tip=document.getElementById('tip');
+chart.addEventListener('mousemove',function(e){
+  if(!G.n){return}
+  var bb=G.svg.getBoundingClientRect(),x=(e.clientX-bb.left)*(G.W/bb.width),y=(e.clientY-bb.top)*(G.H/bb.height);
+  var i=Math.floor((x-G.L)/G.slot);
+  if(i<0||i>=G.n||y<G.T||y>G.T+G.PH){tip.style.display='none';G.cur.setAttribute('visibility','hidden');return}
+  var r=G.R[i],c=0;for(var k=0;k<=i;k++)c+=G.R[k].s;
+  tip.innerHTML='<b>'+esc(r.n)+'</b><br>'+r.s+' stores · #'+(i+1)+' of '+G.n+'<br><span class="sub">'+TN[r.t]+(r.g?' · '+esc(r.g):'')+(r.m?' · men\u2019s map brand':'')+'<br>Brands #1 to #'+(i+1)+' hold '+pct(c/G.TOT)+'% of stores</span>';
+  tip.style.display='block';
+  var cr=chart.getBoundingClientRect(),tx=e.clientX-cr.left+16,ty=e.clientY-cr.top+16;
+  if(tx+tip.offsetWidth>cr.width-6)tx=e.clientX-cr.left-tip.offsetWidth-16;
+  if(ty+tip.offsetHeight>cr.height-6)ty=e.clientY-cr.top-tip.offsetHeight-16;
+  tip.style.left=tx+'px';tip.style.top=ty+'px';
+  G.cur.setAttribute('x',G.L+i*G.slot);G.cur.setAttribute('visibility','visible');
 });
-el('text',{x:L+PW/2,y:H-6,'text-anchor':'middle','font-size':14,fill:C.faint,'letter-spacing':'.6','font-family':'Inter,sans-serif'},'BRANDS, RANKED FROM MOST STORES TO FEWEST');
-document.getElementById('chart').appendChild(svg);
-function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080);document.getElementById('stage').style.transform='translate(-50%,-50%) scale('+s+')'}
-addEventListener('resize',fit);fit();
+chart.addEventListener('mouseleave',function(){tip.style.display='none';if(G.cur)G.cur.setAttribute('visibility','hidden')});
+addEventListener('resize',draw);
+draw();
 </script>
 </body></html>
