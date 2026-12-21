@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>The long tail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prata&family=Playfair+Display:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F6F4EF;--ink:#1E1E1B;--ink-soft:#4E4C45;--ink-faint:#6B695F;--hairline:#DCD8CC;--green:#123B2B;--t2:#7FA07A;--t3:#7E96B8}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#E9E6DD}
+body{overflow:hidden;font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;background:var(--cream);transform-origin:center center;overflow:hidden;
+  padding:54px 72px 40px;display:flex;flex-direction:column}
+#stage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+  background:repeating-linear-gradient(0deg,rgba(43,36,30,.022) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(43,36,30,.018) 0 1px,transparent 1px 3px)}
+#stage>*{position:relative}
+header{padding-bottom:22px;border-bottom:1px solid var(--hairline)}
+h1{font-family:'Prata',serif;font-weight:400;font-size:68px;line-height:1;letter-spacing:-.01em}
+h1 .thin{color:var(--ink-faint)}
+.lede{font-family:'Playfair Display',serif;font-size:23px;line-height:1.4;color:var(--ink-soft);margin-top:14px;max-width:1500px}
+#chart{flex:1;min-height:0;margin-top:14px;display:flex;align-items:center}
+svg{display:block}
+footer{display:flex;align-items:center;gap:26px;margin-top:12px;font-size:14px;color:var(--ink-faint)}
+footer .sw{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:7px}
+footer .src{margin-left:auto}
+@media print{@page{size:1920px 1080px;margin:0}html,body{background:#fff}#stage{transform:none!important;left:0;top:0}}
+</style></head>
+<body>
+<div id="stage">
+<header>
+ <h1>The long tail <span class="thin">of store counts</span></h1>
+ <p class="lede" id="lede"></p>
+</header>
+<div id="chart"></div>
+<footer>
+ <span><span class="sw" style="background:var(--t2)"></span>Tier 2</span>
+ <span><span class="sw" style="background:var(--t3)"></span>Tier 3</span>
+ <span class="src">Full-price US stores per brand, as shown in the Cyprus Brand Explorer, 21 December 2026. Chico's and Talbots (Tier 2) are left out.</span>
+</footer>
+</div>
+<script>
+var R=[{"n": "White House Black Market", "s": 274, "t": 2}, {"n": "J.Jill", "s": 257, "t": 2}, {"n": "Soma", "s": 254, "t": 2}, {"n": "Athleta", "s": 234, "t": 2}, {"n": "Anthropologie", "s": 223, "t": 2}, {"n": "Free People", "s": 168, "t": 2}, {"n": "Madewell", "s": 162, "t": 2}, {"n": "Altar'd State", "s": 116, "t": 2}, {"n": "Lilly Pulitzer", "s": 114, "t": 2}, {"n": "Evereve", "s": 113, "t": 2}, {"n": "Ann Taylor", "s": 96, "t": 2}, {"n": "Aritzia", "s": 78, "t": 2}, {"n": "Tory Burch", "s": 65, "t": 3}, {"n": "Reformation", "s": 64, "t": 2}, {"n": "Michael Kors", "s": 60, "t": 2}, {"n": "Eileen Fisher", "s": 52, "t": 3}, {"n": "Veronica Beard", "s": 45, "t": 3}, {"n": "Steve Madden", "s": 43, "t": 2}, {"n": "GUESS", "s": 36, "t": 2}, {"n": "Kate Spade New York", "s": 35, "t": 2}, {"n": "Alice + Olivia", "s": 32, "t": 3}, {"n": "Marc Jacobs", "s": 31, "t": 3}, {"n": "Zimmermann", "s": 31, "t": 3}, {"n": "Jenni Kayne", "s": 30, "t": 3}, {"n": "LoveShackFancy", "s": 28, "t": 3}, {"n": "Vera Bradley", "s": 26, "t": 2}, {"n": "SKIMS", "s": 23, "t": 2}, {"n": "7 For All Mankind", "s": 21, "t": 2}, {"n": "Beyond Yoga", "s": 17, "t": 2}, {"n": "Maje", "s": 16, "t": 3}, {"n": "Max Mara", "s": 16, "t": 3}, {"n": "Splendid", "s": 16, "t": 2}, {"n": "Anine Bing", "s": 15, "t": 3}, {"n": "True Religion", "s": 15, "t": 2}, {"n": "Vilebrequin", "s": 15, "t": 3}, {"n": "Ganni", "s": 14, "t": 3}, {"n": "Hill House Home", "s": 13, "t": 2}, {"n": "NIC+ZOE", "s": 13, "t": 2}, {"n": "Lafayette 148", "s": 12, "t": 3}, {"n": "Roller Rabbit", "s": 12, "t": 2}, {"n": "STAUD", "s": 12, "t": 3}, {"n": "TWP", "s": 12, "t": 3}, {"n": "Wolford", "s": 11, "t": 3}, {"n": "UGG®", "s": 10, "t": 2}, {"n": "Varley", "s": 10, "t": 2}, {"n": "ba&sh", "s": 10, "t": 3}, {"n": "La Ligne", "s": 9, "t": 2}, {"n": "DÔEN", "s": 8, "t": 3}, {"n": "FARM Rio", "s": 8, "t": 2}, {"n": "Nili Lotan", "s": 8, "t": 3}, {"n": "A.L.C.", "s": 7, "t": 3}, {"n": "Cult Gaia", "s": 7, "t": 3}, {"n": "Frances Valentine", "s": 7, "t": 2}, {"n": "L'AGENCE", "s": 7, "t": 3}, {"n": "Alexander Wang", "s": 6, "t": 3}, {"n": "Camilla", "s": 6, "t": 3}, {"n": "Eberjey", "s": 6, "t": 2}, {"n": "Lela Rose", "s": 6, "t": 3}, {"n": "Ruti", "s": 6, "t": 3}, {"n": "M.M.LaFleur", "s": 5, "t": 2}, {"n": "Re/Done", "s": 5, "t": 3}, {"n": "Rene Ruiz", "s": 5, "t": 3}, {"n": "Simkhai", "s": 5, "t": 3}, {"n": "Still Here", "s": 5, "t": 3}, {"n": "TOTEME", "s": 5, "t": 3}, {"n": "ViX Paula Hermanny", "s": 5, "t": 2}, {"n": "Cinq à Sept", "s": 4, "t": 3}, {"n": "ERES", "s": 4, "t": 3}, {"n": "Fleur Du Mal", "s": 4, "t": 3}, {"n": "GUEST IN RESIDENCE", "s": 4, "t": 3}, {"n": "Good American", "s": 4, "t": 2}, {"n": "Loeffler Randall", "s": 4, "t": 3}, {"n": "Rains", "s": 4, "t": 2}, {"n": "Sam Edelman", "s": 4, "t": 2}, {"n": "Ulla Johnson", "s": 4, "t": 3}, {"n": "prAna", "s": 4, "t": 2}, {"n": "Agua Bendita", "s": 3, "t": 2}, {"n": "Cozy Earth", "s": 3, "t": 2}, {"n": "Favorite Daughter", "s": 3, "t": 2}, {"n": "Guizio", "s": 3, "t": 2}, {"n": "IRO", "s": 3, "t": 3}, {"n": "La DoubleJ", "s": 3, "t": 3}, {"n": "3.1 Phillip Lim", "s": 2, "t": 3}, {"n": "ARGENT", "s": 2, "t": 3}, {"n": "CAMI NYC", "s": 2, "t": 3}, {"n": "HATCH Collection", "s": 2, "t": 2}, {"n": "Joe's", "s": 2, "t": 2}, {"n": "KALLMEYER", "s": 2, "t": 3}, {"n": "LESET", "s": 2, "t": 3}, {"n": "Marina Rinaldi", "s": 2, "t": 3}, {"n": "SACHIN BABI", "s": 2, "t": 3}, {"n": "SILVIA TCHERASSI", "s": 2, "t": 3}, {"n": "SIMONMILLER", "s": 2, "t": 3}, {"n": "Sporty & Rich", "s": 2, "t": 3}, {"n": "Suzie Kondi", "s": 2, "t": 3}, {"n": "Tanya Taylor", "s": 2, "t": 3}, {"n": "Tibi", "s": 2, "t": 3}, {"n": "We Norwegians", "s": 2, "t": 3}, {"n": "AFLALO", "s": 1, "t": 3}, {"n": "Another Tomorrow", "s": 1, "t": 3}, {"n": "B SIDES", "s": 1, "t": 3}, {"n": "Barefoot Dreams®", "s": 1, "t": 2}, {"n": "CO", "s": 1, "t": 3}, {"n": "Cara Cara", "s": 1, "t": 3}, {"n": "Ciao Lucia", "s": 1, "t": 3}, {"n": "Diane von Furstenberg", "s": 1, "t": 3}, {"n": "EB Denim", "s": 1, "t": 3}, {"n": "Elan", "s": 1, "t": 2}, {"n": "Extreme Cashmere", "s": 1, "t": 3}, {"n": "Generation Love", "s": 1, "t": 3}, {"n": "Jamie Haller", "s": 1, "t": 3}, {"n": "Kiyonna", "s": 1, "t": 2}, {"n": "Lauren Manoogian", "s": 1, "t": 3}, {"n": "Le Monde Béryl", "s": 1, "t": 2}, {"n": "Lilysilk", "s": 1, "t": 2}, {"n": "MAISON MAYLE", "s": 1, "t": 3}, {"n": "MOTHER", "s": 1, "t": 3}, {"n": "Mestiza New York", "s": 1, "t": 3}, {"n": "Miguelina", "s": 1, "t": 3}, {"n": "Miss Circle", "s": 1, "t": 2}, {"n": "NYDJ", "s": 1, "t": 2}, {"n": "R13", "s": 1, "t": 3}, {"n": "RIXO", "s": 1, "t": 3}, {"n": "Retrofête", "s": 1, "t": 3}, {"n": "Róhe", "s": 1, "t": 3}, {"n": "Sanctuary", "s": 1, "t": 2}, {"n": "Sea", "s": 1, "t": 3}, {"n": "Terez", "s": 1, "t": 3}, {"n": "The Frankie Shop", "s": 1, "t": 2}, {"n": "Toccin", "s": 1, "t": 3}, {"n": "Victoria Beckham", "s": 1, "t": 3}], REF=[["Lululemon", 382], ["American Eagle", 523]], S={"N": 131, "TOT": 3199, "head": 1915, "mid": 1156, "tail": 128, "headN": 10, "midN": 55, "tailN": 66, "single": 33, "median": 5, "pct": [60, 36, 4]};
+var NS='http://www.w3.org/2000/svg';
+function fmt(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+document.getElementById('lede').textContent='Every Tier 2 and Tier 3 brand, ranked by US stores: '+S.N+' brands and '+fmt(S.TOT)+' stores. The ten largest hold '+S.pct[0]+'% of them. The '+S.tailN+' smallest hold '+S.pct[2]+'%, and the median brand has '+S.median+' stores.';
+var W=1776,H=740,L=58,Rm=8,T=8,B=46,PW=W-L-Rm,PH=H-T-B,YMAX=560,slot=PW/R.length,bw=slot*0.78,sy=PH/YMAX;
+var C={t2:'#7FA07A',t3:'#7E96B8',ink:'#1E1E1B',faint:'#6B695F',line:'#DCD8CC'};
+var svg=document.createElementNS(NS,'svg');svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox','0 0 '+W+' '+H);
+function el(n,a,txt){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e}
+function X(i){return L+i*slot}
+function Y(v){return T+PH-v*sy}
+// bands
+el('rect',{x:X(0),y:T,width:S.headN*slot,height:PH,fill:'rgba(18,59,43,.06)'});
+el('rect',{x:X(R.length-S.tailN),y:T,width:S.tailN*slot,height:PH,fill:'rgba(70,90,130,.06)'});
+// grid and y axis
+[0,100,200,300,400,500].forEach(function(v){
+  el('line',{x1:L,x2:W-Rm,y1:Y(v),y2:Y(v),stroke:C.line,'stroke-width':v?1:1.5});
+  el('text',{x:L-10,y:Y(v)+5,'text-anchor':'end','font-size':14,fill:C.faint,'font-family':'Inter,sans-serif'},v);
+});
+// bars
+R.forEach(function(r,i){
+  var h=Math.max(r.s*sy,1.2);
+  var b=el('rect',{x:X(i)+(slot-bw)/2,y:Y(0)-h,width:bw,height:h,fill:r.t===2?C.t2:C.t3,rx:1});
+  var t=document.createElementNS(NS,'title');t.textContent=r.n+': '+r.s+' stores (Tier '+r.t+')';b.appendChild(t);
+});
+// reference lines
+REF.forEach(function(r){
+  el('line',{x1:L,x2:W-Rm,y1:Y(r[1]),y2:Y(r[1]),stroke:C.ink,'stroke-width':1.6,'stroke-dasharray':'7 6',opacity:.75});
+  el('text',{x:W-Rm-4,y:Y(r[1])-9,'text-anchor':'end','font-size':19,'font-weight':500,fill:C.ink,'font-family':'Inter,sans-serif'},'One '+r[0]+': '+r[1]+' stores');
+});
+// band labels
+function label(x,y,cap,pct,line1,line2){
+  el('text',{x:x,y:y,'font-size':13,'letter-spacing':'1.2','font-weight':600,fill:C.faint,'font-family':'Inter,sans-serif'},cap);
+  el('text',{x:x,y:y+54,'font-size':56,fill:C.ink,'font-family':'Prata,serif'},pct+'%');
+  el('text',{x:x,y:y+82,'font-size':19,fill:C.ink,'font-family':'Inter,sans-serif'},line1);
+  if(line2)el('text',{x:x,y:y+106,'font-size':15,fill:C.faint,'font-family':'Inter,sans-serif'},line2);
+}
+label(X(0)+10,T+88,'THE '+S.headN+' LARGEST',S.pct[0],fmt(S.head)+' of '+fmt(S.TOT)+' stores','Led by '+R[0].n+' '+R[0].s+', '+R[1].n+' '+R[1].s);
+label(X(S.headN)+14,T+250,'THE NEXT '+S.midN,S.pct[1],fmt(S.mid)+' stores',null);
+label(X(R.length-S.tailN)+14,T+250,'THE '+S.tailN+' SMALLEST',S.pct[2],fmt(S.tail)+' stores','Half of all brands');
+// single-store bracket
+var sx0=X(R.length-S.single),sx1=X(R.length),by=Y(0)-52;
+el('path',{d:'M'+sx0+' '+(by+10)+' V'+by+' H'+(sx1-2)+' V'+(by+10),fill:'none',stroke:C.ink,'stroke-width':1.4});
+el('text',{x:(sx0+sx1)/2,y:by-12,'text-anchor':'middle','font-size':18,'font-weight':500,fill:C.ink,'font-family':'Inter,sans-serif'},S.single+' brands have a single store');
+// x axis
+[1,10,25,50,75,100,R.length].forEach(function(k){
+  el('text',{x:X(k-1)+slot/2,y:Y(0)+22,'text-anchor':'middle','font-size':14,fill:C.faint,'font-family':'Inter,sans-serif'},k);
+});
+el('text',{x:L+PW/2,y:H-6,'text-anchor':'middle','font-size':14,fill:C.faint,'letter-spacing':'.6','font-family':'Inter,sans-serif'},'BRANDS, RANKED FROM MOST STORES TO FEWEST');
+document.getElementById('chart').appendChild(svg);
+function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080);document.getElementById('stage').style.transform='translate(-50%,-50%) scale('+s+')'}
+addEventListener('resize',fit);fit();
+</script>
+</body></html>
