@@ -58,7 +58,6 @@ footer{font-size:12px;color:var(--ink-faint);margin-top:8px;line-height:1.5}
 </header>
 <div class="controls">
  <div class="chips" id="tiers"><span class="lbl">Tiers</span></div>
- <div class="chips"><span class="lbl">Scale</span><span class="seg" id="scale"><button data-v="lin" class="on">Linear</button><button data-v="log">Log</button></span></div>
  <label class="ck"><input type="checkbox" id="cum"> Cumulative share of stores</label>
  <label class="rng"><span class="lbl">Minimum stores</span><input type="range" id="min" min="5" max="100" step="1" value="5"><b id="minv">5</b></label>
  <span class="sr"><input id="q" type="search" placeholder="Find a brand" autocomplete="off"></span>
@@ -72,7 +71,7 @@ var ALL=[{"n":"American Eagle","s":523,"t":1,"g":"Mainstream contemporary","m":0
 var TN={1:'Tier 1',2:'Tier 2',3:'Tier 3',4:'Tier 4',0:'Unscored'};
 var TC={1:'#BBA766',2:'#7FA07A',3:'#7E96B8',4:'#A9788A',0:'#A8A59A'};
 var NS='http://www.w3.org/2000/svg';
-var st={tiers:{},scale:'lin',cum:false,min:5,q:''};
+var st={tiers:{},cum:false,min:5,q:''};
 var present=[];ALL.forEach(function(r){if(present.indexOf(r.t)<0)present.push(r.t)});present.sort();
 present.forEach(function(t){st.tiers[t]=true});
 function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
@@ -86,7 +85,6 @@ present.forEach(function(t){
   b.onclick=function(){st.tiers[t]=!st.tiers[t];b.classList.toggle('on',st.tiers[t]);draw()};
   tw.appendChild(b);
 });
-document.querySelectorAll('#scale button').forEach(function(b){b.onclick=function(){st.scale=b.dataset.v;document.querySelectorAll('#scale button').forEach(function(x){x.classList.toggle('on',x===b)});draw()}});
 document.getElementById('cum').onchange=function(){st.cum=this.checked;draw()};
 document.getElementById('min').oninput=function(){st.min=+this.value;document.getElementById('minv').textContent=this.value;draw()};
 document.getElementById('q').oninput=function(){st.q=this.value.trim().toLowerCase();draw()};
@@ -106,15 +104,9 @@ function draw(){
   sEl.innerHTML=[[N,'brands'],[fmt(TOT),'stores'],[pct(head/TOT)+'%','held by the top '+top],[pct(tail/TOT)+'%','held by the smaller half'],[med,'median brand']].map(function(x){return '<div class="stat"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('');
   lede.textContent='Every Explorer brand with '+(st.min>5?st.min+' or more':'more than 4')+' US stores, ranked from most to fewest. The ten largest hold '+pct(head/TOT)+'% of the stores shown, and the smaller half of the brands hold '+pct(tail/TOT)+'%.';
   var L=58,Rt=st.cum?54:12,T=12,B=40,PW=W-L-Rt,PH=H-T-B,slot=PW/N,bw=Math.max(1.4,slot*0.78);
-  var maxv=R[0].s,minv=R[N-1].s,Y,ticks,yb;
-  if(st.scale==='lin'){
-    var step=maxv>400?100:maxv>200?50:maxv>80?20:10,ymax=Math.ceil(maxv*1.04/step)*step;
-    Y=function(v){return T+PH-v/ymax*PH};ticks=[];for(var v=0;v<=ymax;v+=step)ticks.push(v);yb=0;
-  }else{
-    var ymin=Math.max(1,Math.floor(minv*0.8)),ymax2=maxv*1.25,lo=Math.log(ymin),hi=Math.log(ymax2);
-    Y=function(v){return T+PH-(Math.log(v)-lo)/(hi-lo)*PH};
-    ticks=[1,2,5,10,20,50,100,200,500,1000].filter(function(v){return v>=ymin&&v<=ymax2});yb=ymin;
-  }
+  var maxv=R[0].s,Y,ticks=[],yb=0;
+  var step=maxv>400?100:maxv>200?50:maxv>80?20:10,ymax=Math.ceil(maxv*1.04/step)*step;
+  Y=function(v){return T+PH-v/ymax*PH};for(var v=0;v<=ymax;v+=step)ticks.push(v);
   var X=function(i){return L+i*slot};
   var svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('preserveAspectRatio','none');
   var old=box.querySelector('svg');if(old)old.remove();box.insertBefore(svg,box.firstChild);
@@ -133,12 +125,18 @@ function draw(){
     var y=Y(r.s);
     return el('rect',{x:X(i)+(slot-bw)/2,y:y,width:bw,height:Math.max(base-y,1.2),fill:TC[r.t],rx:1,opacity:q&&!m?.22:1});
   });
+  var cc=0,k80=0;for(var z=0;z<N;z++){cc+=R[z].s;if(cc>=0.8*TOT){k80=z+1;break}}
+  var x80=X(k80),yt=T+PH*0.30;
+  el('line',{x1:x80,x2:x80,y1:T,y2:T+PH,stroke:'#1E1E1B','stroke-width':1.5,'stroke-dasharray':'5 4'});
+  var l1=el('text',{x:x80+10,y:yt,'font-size':14,'font-weight':600,fill:'#1E1E1B','font-family':F},'The top '+k80+' brands ('+pct(k80/N)+'% of brands) hold 80% of the stores');
+  if(x80+10+l1.getComputedTextLength()>W-Rt-4){l1.setAttribute('x',x80-10);l1.setAttribute('text-anchor','end')}
+  el('text',{x:+l1.getAttribute('x'),y:yt+18,'text-anchor':l1.getAttribute('text-anchor')||'start','font-size':13,fill:'#4E4C45','font-family':F},'The other '+(N-k80)+' brands hold the remaining 20%');
   if(st.cum){
     var c=0,pts=R.map(function(r,i){c+=r.s;return [X(i)+slot/2,T+PH-(c/TOT)*PH]});
     el('path',{d:'M'+pts.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1)}).join(' L'),fill:'none',stroke:'#1E1E1B','stroke-width':2,opacity:.8});
     [0,25,50,75,100].forEach(function(p){el('text',{x:W-Rt+8,y:T+PH-p/100*PH+4,'font-size':12,fill:'#1E1E1B','font-family':F},p+'%')});
   }
-  var idx=q?hit.slice(0,8):(st.scale==='lin'?R.slice(0,Math.min(10,N)).map(function(_,i){return i}):[]);
+  var idx=q?hit.slice(0,8):R.slice(0,Math.min(10,N)).map(function(_,i){return i});
   var lastY=-99,lastX=-99,lastW=0;
   idx.forEach(function(i){
     var r=R[i],bx=X(i)+slot/2,topY=Y(r.s),ly=Math.max(T+13,topY-9);
