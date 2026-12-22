@@ -183,6 +183,44 @@ def write_maggie(data):
     open(os.path.join(ROOT, 'app/sub/maggies-list.html'), 'w', encoding='utf8').write(html)
 
 
+def write_spatial(data):
+    """Spatial list (app/sub/spatial-list.html, 22 Dec 2026): a page like Maggie's List for the brands Sebastian was given from Spatial.
+    Built from Maggie's template with the names swapped; brands not on the Explorer are listed in the footer."""
+    TN = {'Basic': 'Tier 1', 'Premium': 'Tier 2', 'Accessible': 'Tier 3', 'True Luxury': 'Tier 4'}
+    def shown(b):
+        m = b.get('m')
+        return b['band'] if m is None else ('Premium' if m < 200 else 'Accessible' if m <= 600 else 'True Luxury')
+    B = {b['n']: b for b in data['brands']}; O = {o['n']: o for o in data['other']}
+    CATN = {'jewelry_high': 'High jewelry and watches', 'jewelry_fine': 'Fine and demi-fine jewelry', 'bags': 'Bags and leather goods', 'eyewear': 'Eyewear',
+            'travel': 'Travel', 'home': 'Home', 'beauty_retailer': 'Beauty stores', 'fragrance': 'Fragrance', 'skin_body': 'Skin and body', 'makeup': 'Makeup'}
+    L, missing = [], []
+    for r in csv.DictReader(open(os.path.join(ROOT, 'registers/spatial_list_2026-12-22.csv'), encoding='utf8')):
+        n = r['brand']
+        if n in B:
+            b = B[n]; L.append({'n': n, 't': TN.get(shown(b), shown(b)), 's': b['own'], 'seg': b.get('sg') or ''})
+        elif n in O:
+            o = O[n]; L.append({'n': n, 't': '', 'cat': CATN.get(o['cat'], o['cat']), 's': o['own']})
+        else:
+            missing.append(n)
+    L.sort(key=lambda x: (x.get('cat') or '', x['n'].lower()))
+    h = open(os.path.join(ROOT, 'app/sub/maggies-list.tpl.html'), encoding='utf8').read()
+    def sw(a, b):
+        nonlocal h
+        assert a in h, a[:60]; h = h.replace(a, b)
+    sw('<title>Maggie’s List</title>', '<title>Spatial list</title>')
+    sw('<h1>Maggie’s List</h1>', '<h1>Spatial list</h1>')
+    sw('The brands Maggie picked from The Cyprus Brand Explorer, by tier.', 'The brands on the Spatial list, from The Cyprus Brand Explorer, by tier.')
+    sw('>Maggie’s list</span>', '>Spatial list</span><a href="maggies-list.html" style="display:inline-block;padding:6px 14px;border-radius:999px;border:1px solid #1C7C74;text-decoration:none;font-weight:500;color:#1C7C74;background:#fff">Maggie’s list →</a>')
+    sw("a.download='maggies_list.csv'", "a.download='spatial_list.csv'")
+    sw('lists:["Maggie’s list"]', 'lists:["Spatial list"]')
+    sw("var rows=[['Tier','Brand','US stores','Segment or category','Tier when picked']]", "var rows=[['Tier','Brand','US stores','Segment or category']]")
+    sw("x.seg||x.cat||'',x.was||'']}));", "x.seg||x.cat||'']}));")
+    sw("""$('foot').textContent='Picked '+PICKED+'. Tiers and store counts are the Explorer’s current figures; “was” marks a brand whose tier has changed since.'+(MISSING.length?' No longer on the Explorer: '+MISSING.join(', ')+'.':'');""",
+       """$('foot').textContent='Listed '+PICKED+'. Tiers and store counts are the Explorer’s current figures.'+(MISSING.length?' Not on the Explorer: '+MISSING.join(', ')+'.':'');""")
+    html = h.replace('/*DATA*/', 'var L=' + json.dumps(L, ensure_ascii=False) + ';var MISSING=' + json.dumps(missing, ensure_ascii=False) + ';var PICKED="22 December 2026";')
+    open(os.path.join(ROOT, 'app/sub/spatial-list.html'), 'w', encoding='utf8').write(html)
+
+
 def tier(n):
     if n is None: return 'NC'
     if n == 0: return 'none'
@@ -577,6 +615,7 @@ def main():
     print(f'{len(brands)} brands ({sum(1 for b in brands if b["src"]=="men" and not b.get("mo"))} crossovers, {sum(1 for b in brands if b.get("mo"))} men’s only), {sum(len(b["stores"]) for b in brands)} stores, bands {dict(nb)} -> {out} {os.path.getsize(out):,} bytes')
     write_cards(data, tpl)
     write_maggie(data)
+    write_spatial(data)
     if '--deploy' in sys.argv:
         # Same route as the men's map: the deploy branch, which the host copies into public_html/mfdb.
         import shutil, subprocess, tempfile
@@ -587,10 +626,10 @@ def main():
         shutil.copy(out, os.path.join(wt, 'womens.html'))
         shutil.copy(out, os.path.join(wt, 'brandset.html'))       # earlier GitHub Pages address, kept working
         shutil.copy(out, os.path.join(wt, 'explorer.html'))       # The Cyprus Brand Explorer (renamed 20 Oct 2026)
-        for sub in ('overlaps.html', 'cake-croissant.html', 'ws-cake-croissant.html', 'cards.js', 'cards_data.js', 'maggies-list.html', 'small-fish.html', 'long-tail.html'):         # companion pages linked from the header (20 Oct 2026); small-fish.html is unlinked, for screenshots (21 Dec 2026)
+        for sub in ('overlaps.html', 'cake-croissant.html', 'ws-cake-croissant.html', 'cards.js', 'cards_data.js', 'maggies-list.html', 'spatial-list.html', 'small-fish.html', 'long-tail.html'):         # companion pages linked from the header (20 Oct 2026); small-fish.html is unlinked, for screenshots (21 Dec 2026)
             shutil.copy(os.path.join(ROOT, 'app/sub', sub), os.path.join(wt, sub))
         open(os.path.join(wt, '.nojekyll'), 'w').close()           # serve the files as they are, no Jekyll pass
-        subprocess.run(['git', 'add', 'womens.html', 'brandset.html', 'explorer.html', 'overlaps.html', 'cake-croissant.html', 'ws-cake-croissant.html', 'cards.js', 'cards_data.js', 'maggies-list.html', 'small-fish.html', 'long-tail.html', '.nojekyll'], cwd=wt, check=True)
+        subprocess.run(['git', 'add', 'womens.html', 'brandset.html', 'explorer.html', 'overlaps.html', 'cake-croissant.html', 'ws-cake-croissant.html', 'cards.js', 'cards_data.js', 'maggies-list.html', 'spatial-list.html', 'small-fish.html', 'long-tail.html', '.nojekyll'], cwd=wt, check=True)
         ver = (re.search(r'<b>(v[\d.]+) ·', tpl) or [None, '?'])[1]
         subprocess.run(['git', '-c', 'user.name=mfdb', '-c', 'user.email=mfdb@local', 'commit', '-qm', f'deploy womens {ver}'], cwd=wt)
         subprocess.run(['git', 'push', '-q', 'origin', 'HEAD:deploy'], cwd=wt, check=True)
