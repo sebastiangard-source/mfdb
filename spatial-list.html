@@ -33,6 +33,23 @@ button.dl:hover{border-color:var(--ink)}
 .b.out{display:none}
 .note{color:var(--muted);font-size:13px;margin:10px 0 0}
 nav a:hover{background:#1C7C74!important;color:#fff!important}
+button.sh{margin-left:auto}button.sh+button.dl{margin-left:0}
+#shotx{display:none}
+/* 16:9 view: a 1920x1080 stage, scaled to fit the window, for screenshots */
+body.shot{overflow:hidden;background:#DDE2E2}
+body.shot nav,body.shot .sub,body.shot .ctl>:not(.total){display:none}
+body.shot .wrap{position:fixed;left:0;top:0;width:1920px;height:1080px;max-width:none;padding:40px 56px 34px;transform-origin:0 0;display:flex;flex-direction:column;background:var(--paper)}
+body.shot h1{font-size:46px;margin-bottom:4px}
+body.shot .ctl{margin:0 0 18px}
+body.shot #tiers{flex:1;min-height:0;column-count:3;column-gap:24px;column-fill:balance;overflow:hidden}
+body.shot .card{break-inside:avoid;margin-bottom:14px;padding:16px 18px}
+body.shot h2,body.shot h3,body.shot .def{break-after:avoid}
+body.shot .b{font-size:calc(var(--z)*1px);padding:calc(var(--z)*.38px) calc(var(--z)*.85px);cursor:default}
+body.shot .b .c{font-size:calc(var(--z)*.78px)}
+body.shot .grid{gap:calc(var(--z)*.4px)}
+body.shot .note{flex:none}
+body.shot #shotx{display:block;position:fixed;right:12px;top:10px;z-index:9;font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--rule);background:#fff;cursor:pointer;opacity:0;transition:opacity .2s}
+body.shot #shotx:hover,body.shot #shotx:focus{opacity:1}
 </style>
 </head>
 <body>
@@ -40,7 +57,8 @@ nav a:hover{background:#1C7C74!important;color:#fff!important}
 <div class="wrap">
 <h1>Spatial list</h1>
 <p class="sub">The brands on the Spatial list, from The Cyprus Brand Explorer, by tier. Click a brand to open its card.</p>
-<div class="ctl"><span class="total" id="total"></span><input type="search" id="q" placeholder="Find a brand" aria-label="Find a brand"><button class="dl" id="dl">Download CSV</button></div>
+<div class="ctl"><span class="total" id="total"></span><input type="search" id="q" placeholder="Find a brand" aria-label="Find a brand"><button class="dl sh" id="shot" title="A wide 16:9 layout of this list, sized for a screenshot">16:9 view</button><button class="dl" id="dl">Download CSV</button></div>
+<button id="shotx" title="Back to the normal view (Esc)">Exit 16:9</button>
 <div id="tiers"></div>
 <p class="note" id="foot"></p>
 </div>
@@ -62,9 +80,21 @@ function render(){
   $('tiers').innerHTML=html;
   [].forEach.call(document.querySelectorAll('.b'),function(el){var hit=!q||el.getAttribute('data-brand').toLowerCase().indexOf(q)>-1;el.classList.toggle('out',!hit);if(hit){n++;st+=+el.getAttribute('data-s')||0}});
   $('total').innerHTML='<b>'+n+'</b> '+(q?'of '+L.length+' brands':'brands')+' · '+st.toLocaleString()+' US stores';
+  if(document.body.classList.contains('shot'))fit169();
 }
 function chip(x){return '<span class="b" data-brand="'+esc(x.n)+'" data-s="'+(x.s||0)+'" tabindex="0" title="'+esc(x.seg||x.cat||'')+'"><span>'+esc(x.n)+'</span><span class="c">'+(x.s==null?'':x.s)+'</span>'+(x.was?'<span class="w" title="Tier when Maggie picked it">was '+esc(x.was)+'</span>':'')+'</span>'}
 $('q').addEventListener('input',render);
+function fit169(){
+  var w=document.querySelector('.wrap'),t=$('tiers'),k=Math.min(innerWidth/1920,innerHeight/1080);
+  w.style.transform='scale('+k+')';w.style.left=Math.max(0,(innerWidth-1920*k)/2)+'px';w.style.top=Math.max(0,(innerHeight-1080*k)/2)+'px';
+  for(var z=22;z>=9;z-=.5){document.body.style.setProperty('--z',z);if(t.scrollWidth<=t.clientWidth+1&&t.scrollHeight<=t.clientHeight+1)break}
+}
+function shot(on){document.body.classList.toggle('shot',on);var w=document.querySelector('.wrap');
+  if(on){fit169()}else{document.body.style.removeProperty('--z');w.style.transform=w.style.left=w.style.top=''}}
+$('shot').onclick=function(){shot(true)};$('shotx').onclick=function(){shot(false)};
+addEventListener('keydown',function(e){if(e.key==='Escape')shot(false)});
+addEventListener('resize',function(){if(document.body.classList.contains('shot'))fit169()});
+if(location.hash==='#16x9')shot(true);
 $('dl').onclick=function(){var rows=[['Tier','Brand','US stores','Segment or category']].concat(L.map(function(x){return [x.cat?'Other brands':x.t,x.n,x.s==null?'':x.s,x.seg||x.cat||'']}));
   var csv=rows.map(function(r){return r.map(function(v){v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')}).join('\n');
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='spatial_list.csv';a.click();};
