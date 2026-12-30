@@ -53,7 +53,7 @@ def load_ws_tenants():
 
 
 # Brands taken off the Other brands list by Sebastian. Paravel: its site is gone, reported shut in 2025 (ruled 20 Oct 2026).
-DROP_OTHER = {'Paravel', 'Senreve'}  # Senreve: site shows Shopify's 'store unavailable' (ruled 20 Oct)
+DROP_OTHER = {'Paravel', 'Senreve', 'Kendra Scott'}  # Kendra Scott seated as a ranked brand 30 Dec 2026  # Senreve: site shows Shopify's 'store unavailable' (ruled 20 Oct)
 # Stores left out by ruling: RH Interior Design and RH Estates are not RH stores (Sebastian, 20 Oct 2026).
 DROP_STORE = [('RH', r'^RH (Interior Design|Estates)\b')]
 
@@ -379,6 +379,7 @@ def tidy_basis(v):
 
 # One-off placements, worded by hand so the method reads first (23 Oct 2026)
 BASIS_HAND = {
+    'Kendra Scott': 'No clothing sold under the name, so no garment band. Placed by hand, for ruling (30 Dec 2026), on jewelry prices: $50 to $65 to enter earrings, necklaces, bracelets and rings, a $65 median across the first 40 best sellers, and a 14k fine-jewelry line from $175 to $9,950 as a tail.',
     'Cozy Earth': 'No blouse or sweater priced. Placed by hand on its dress, trouser and outerwear prices, which start at $127 on average; it is mainly a bedding and loungewear brand.',
     'Miguelina': 'Blouse starts at $423; no sweater priced. Placed on its tops from $215 and dresses from $495, not the blouse alone.',
     'Suzie Kondi': 'Placed on its $325 shirt and $295 track pants. Its only sweater is a $2,295 made-to-order hand-knit, not a staple.',
