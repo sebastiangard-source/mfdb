@@ -53,7 +53,7 @@ def load_ws_tenants():
 
 
 # Brands taken off the Other brands list by Sebastian. Paravel: its site is gone, reported shut in 2025 (ruled 20 Oct 2026).
-DROP_OTHER = {'Paravel', 'Senreve', 'Kendra Scott'}  # Kendra Scott seated as a ranked brand 30 Dec 2026  # Senreve: site shows Shopify's 'store unavailable' (ruled 20 Oct)
+DROP_OTHER = {'Paravel', 'Senreve'}  # Senreve: site shows Shopify's 'store unavailable' (ruled 20 Oct)
 # Stores left out by ruling: RH Interior Design and RH Estates are not RH stores (Sebastian, 20 Oct 2026).
 DROP_STORE = [('RH', r'^RH (Interior Design|Estates)\b')]
 
@@ -379,7 +379,6 @@ def tidy_basis(v):
 
 # One-off placements, worded by hand so the method reads first (23 Oct 2026)
 BASIS_HAND = {
-    'Kendra Scott': 'No clothing sold under the name, so no garment band. Placed by hand, for ruling (30 Dec 2026), on jewelry prices: $50 to $65 to enter earrings, necklaces, bracelets and rings, a $65 median across the first 40 best sellers, and a 14k fine-jewelry line from $175 to $9,950 as a tail.',
     'Cozy Earth': 'No blouse or sweater priced. Placed by hand on its dress, trouser and outerwear prices, which start at $127 on average; it is mainly a bedding and loungewear brand.',
     'Miguelina': 'Blouse starts at $423; no sweater priced. Placed on its tops from $215 and dresses from $495, not the blouse alone.',
     'Suzie Kondi': 'Placed on its $325 shirt and $295 track pants. Its only sweater is a $2,295 made-to-order hand-knit, not a staple.',
@@ -553,6 +552,15 @@ def main():
         for f in sorted(glob.glob(os.path.join(ROOT, f'jobs/returns/{job}/batch*/return_counts.csv'))):
             for r in csv.DictReader(open(f, encoding='utf8')):
                 counted[r['brand']] = r
+        # Refreshes of a brand that stays in Other brands (Kendra Scott, 30 Dec 2026): a later read replaces the October door list and count.
+        # Only rows under the brand's own banner count; a sister banner (Yellow Rose) is kept apart.
+        for rd in sorted(glob.glob(os.path.join(ROOT, 'jobs/returns/refresh_other_*'))):
+            rows = list(csv.DictReader(open(os.path.join(rd, 'return_doors.csv'), encoding='utf8')))
+            for r in csv.DictReader(open(os.path.join(rd, 'return_counts.csv'), encoding='utf8')):
+                counted[r['brand']] = r; od[r['brand']] = []
+            for r in rows:
+                if r['brand'] in od and r.get('format') == 'own-door' and r.get('status', 'open') == 'open' and r.get('banner_stated', r['brand']) == r['brand']:
+                    od[r['brand']].append({'sn': r.get('store_name', ''), 'a': clean(r.get('street', '')), 'c': r.get('city', ''), 's': r.get('state', ''), 'z': clean(r.get('zip', '')), 'v': clean(r.get('venue', '')), 'op': clean(r.get('operator', '')), 'ph': re.sub(r'\D', '', r.get('phone', '') or '')})
         for r in csv.DictReader(open(wl, encoding='utf8')):
             n = r['brand']; c = counted.get(n)
             if n in DROP_OTHER: continue
